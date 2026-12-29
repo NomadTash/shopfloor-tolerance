@@ -1,0 +1,4563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopFloor Tolerance — Stack-Up &amp; Process Capability</title>
+  <style>
+    :root {
+      --bg-base: #0c1015;
+      --bg-grid: rgba(148, 163, 184, 0.038);
+      --surface-1: #131921;
+      --surface-2: #19212c;
+      --surface-3: #202a38;
+      --border: #283342;
+      --border-strong: #3a495c;
+
+      --text-primary: #e6edf3;
+      --text-secondary: #97a5b6;
+      --text-muted: #667588;
+
+      --blue: #38bdf8;
+      --blue-bright: #7dd3fc;
+      --blue-dim: rgba(56, 189, 248, 0.13);
+      --blue-border: rgba(56, 189, 248, 0.40);
+
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-dim: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.44);
+
+      --green: #22c55e;
+      --green-bright: #4ade80;
+      --green-dim: rgba(34, 197, 94, 0.13);
+      --green-border: rgba(34, 197, 94, 0.38);
+
+      --red: #ef4444;
+      --red-bright: #f87171;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.48);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #171f29 0%, #121820 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--blue);
+    }
+
+    .btn-amber {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .btn-amber:hover {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--amber);
+    }
+
+    .btn-danger {
+      background: var(--red-dim);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: var(--red);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 6px 9px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-xs {
+      padding: 3px 7px;
+      font-size: 11px;
+      border-radius: 5px;
+      gap: 4px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+    }
+
+    .dot.amber {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .toolbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .status-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.clearance {
+      color: var(--green-bright);
+      background: var(--green-dim);
+      border-color: var(--green-border);
+    }
+
+    .status-badge.warning {
+      color: var(--amber-bright);
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+    }
+
+    .status-badge.interference {
+      color: var(--red-bright);
+      background: var(--red-dim);
+      border-color: var(--red-border);
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .metric-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border-left: 3px solid var(--border-strong);
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .metric-card.nominal {
+      border-left-color: var(--blue);
+    }
+
+    .metric-card.wc {
+      border-left-color: var(--amber);
+    }
+
+    .metric-card.rss {
+      border-left-color: var(--blue);
+    }
+
+    .metric-card.is-interference {
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14) 0%, var(--surface-2) 65%);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .metric-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .metric-card.is-interference .metric-tag {
+      background: var(--red-dim);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .metric-card.nominal .metric-value { color: var(--blue-bright); }
+    .metric-card.wc .metric-value { color: var(--amber-bright); }
+    .metric-card.rss .metric-value { color: var(--blue-bright); }
+    .metric-card.is-interference .metric-value { color: var(--red-bright); }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .metric-sub {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .metric-sub strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .metric-sub .neg {
+      color: var(--red-bright);
+    }
+
+    /* Visual SVG Tolerance Bar */
+    .chart-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch.wc { background: var(--amber); }
+    .swatch.rss { background: var(--blue); }
+    .swatch.neg { background: var(--red); }
+    .swatch.datum {
+      width: 2px;
+      height: 12px;
+      background: #e6edf3;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .range-svg {
+      display: block;
+      width: 100%;
+      min-width: 580px;
+      height: auto;
+    }
+
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    .alert-banner.show {
+      display: flex;
+    }
+
+    .alert-banner.interference {
+      background: var(--red-dim);
+      border: 1px solid var(--red-border);
+      color: #fecaca;
+    }
+
+    .alert-banner.interference svg {
+      color: var(--red-bright);
+      flex-shrink: 0;
+    }
+
+    .alert-banner.dfm {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fef3c7;
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .alert-banner.dfm svg {
+      color: var(--amber-bright);
+      flex-shrink: 0;
+    }
+
+    /* Component Stack-Up Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .stack-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    .stack-table thead th {
+      text-align: left;
+      padding: 10px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+
+    .stack-table thead th.c { text-align: center; }
+    .stack-table thead th.r { text-align: right; }
+
+    .stack-table tbody tr {
+      border-bottom: 1px solid rgba(40, 51, 66, 0.72);
+      transition: background 120ms ease;
+    }
+
+    .stack-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .stack-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    .stack-table tbody tr.row-dfm-warn {
+      background: rgba(245, 158, 11, 0.055);
+    }
+
+    .stack-table tbody tr.row-dfm-warn:hover {
+      background: rgba(245, 158, 11, 0.085);
+    }
+
+    .stack-table td {
+      padding: 10px 8px;
+      vertical-align: top;
+    }
+
+    .row-idx {
+      width: 34px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 17px !important;
+    }
+
+    .cell-input, .cell-select {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 7px 9px;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .cell-input:focus, .cell-select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+
+    .cell-input.num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .cell-input.warn-ring {
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .cell-input.warn-ring:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+    }
+
+    .cell-select {
+      cursor: pointer;
+    }
+
+    .cell-select optgroup {
+      background: #10161e;
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    .cell-select option {
+      background: #141b24;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .dir-btn {
+      width: 38px;
+      height: 33px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 120ms ease;
+      border: 1px solid;
+    }
+
+    .dir-btn.plus {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    .dir-btn.plus:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .dir-btn.minus {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .dir-btn.minus:hover {
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    /* Machine cell capability strip */
+    .proc-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cap-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .cap-range {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Tolerance inputs */
+    .tol-auto-box {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      height: 33px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px dashed var(--blue-border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue-bright);
+      white-space: nowrap;
+    }
+
+    .tol-auto-tag {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: auto;
+    }
+
+    .tol-sym-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tol-prefix {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .tol-prefix.plus { color: var(--blue-bright); }
+    .tol-prefix.minus { color: var(--amber-bright); }
+
+    .tol-asym-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .tol-asym-pair {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .tol-asym-pair .cell-input {
+      padding: 7px 6px;
+      font-size: 12px;
+    }
+
+    .tol-sub-hint {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* DFM Badge + Tooltip + Suggestion Box */
+    .dfm-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 118px;
+    }
+
+    .dfm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid;
+      white-space: nowrap;
+      cursor: default;
+    }
+
+    .dfm-badge.auto {
+      color: var(--blue-bright);
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+    }
+
+    .dfm-badge.ok {
+      color: var(--green-bright);
+      background: var(--green-dim);
+      border-color: var(--green-border);
+    }
+
+    .dfm-badge.warn {
+      color: var(--amber-bright);
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      cursor: help;
+    }
+
+    .dfm-note {
+      font-size: 11px;
+      line-height: 1.35;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 5px;
+      padding: 6px 8px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dfm-alt-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .alt-chip {
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--blue-border);
+      background: var(--blue-dim);
+      color: var(--blue-bright);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 110ms ease;
+    }
+
+    .alt-chip:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--blue);
+    }
+
+    .remove-btn {
+      width: 30px;
+      height: 30px;
+      margin-top: 2px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 120ms ease;
+    }
+
+    .remove-btn:hover {
+      background: var(--red-dim);
+      border-color: var(--red-border);
+      color: var(--red-bright);
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.16);
+      flex-wrap: wrap;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Collapsible Machine Capability Reference Table */
+    .ref-toggle-btn svg {
+      transition: transform 160ms ease;
+    }
+    .ref-toggle-btn[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .ref-panel {
+      display: none;
+    }
+
+    .ref-panel.open {
+      display: block;
+      animation: panelFade 160ms ease;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cap-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    .cap-table th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .cap-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(40, 51, 66, 0.55);
+      font-size: 12px;
+    }
+
+    .cap-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #1b2430;
+      border: 1px solid var(--blue-border);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell {
+        padding: 12px 12px 36px;
+      }
+      .topbar {
+        align-items: stretch;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+      }
+      .metric-value {
+        font-size: 22px;
+      }
+      .view-switch {
+        width: 100%;
+      }
+      .view-tab {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    /* ---------- Header View Toggle ---------- */
+    .view-switch {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 130ms ease;
+      white-space: nowrap;
+    }
+
+    .view-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: var(--surface-3);
+      color: var(--blue-bright);
+      border-color: var(--blue-border);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+
+    .view-tab[aria-selected="true"] .tab-badge {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: panelFade 160ms ease;
+    }
+
+    /* ---------- My Machines Manager ---------- */
+    .machine-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) 170px repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .machine-form-row2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .form-error {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--red-dim);
+      border: 1px solid var(--red-border);
+      color: #fecaca;
+      font-size: 12px;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .custom-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-bright);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .custom-badge.override {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .row-actions-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .editing-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: #fef3c7;
+      font-size: 12px;
+    }
+
+    .editing-banner.show {
+      display: flex;
+    }
+
+    @media (max-width: 960px) {
+      .machine-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .machine-form-row2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .machine-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ---------- Sheets Paste Drawer ---------- */
+    .paste-drawer {
+      display: none;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--blue-border);
+    }
+
+    .paste-drawer.open {
+      display: block;
+      animation: panelFade 150ms ease;
+    }
+
+    .paste-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .paste-drawer-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+
+    .paste-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    .paste-textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+
+    .paste-drawer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .paste-preview-text {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .paste-preview-text.ok {
+      color: var(--green-bright);
+    }
+
+    .paste-preview-text.warn {
+      color: var(--amber-bright);
+    }
+
+    .paste-format-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .paste-format-hint code {
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .btn-copied {
+      background: var(--green-dim) !important;
+      border-color: var(--green-border) !important;
+      color: var(--green-bright) !important;
+    }
+
+    /* ---------- % Contribution (Table Column + Pareto Card) ---------- */
+    .stack-table {
+      min-width: 1100px;
+    }
+
+    .contrib-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 118px;
+      padding-top: 2px;
+    }
+
+    .contrib-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .contrib-wc-val {
+      color: var(--amber-bright);
+      font-weight: 600;
+    }
+
+    .contrib-rss-val {
+      color: var(--blue-bright);
+      font-weight: 600;
+    }
+
+    .contrib-sep {
+      color: var(--text-muted);
+    }
+
+    .mini-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-bar-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 160ms ease;
+    }
+
+    .mini-bar-fill.wc {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+
+    .mini-bar-fill.rss {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .driver-badge {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      padding: 1px 6px;
+      margin-top: 1px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      background: var(--blue-dim);
+      border: 1px solid var(--blue-border);
+      white-space: nowrap;
+    }
+
+    .driver-badge.show {
+      display: inline-flex;
+    }
+
+    .pareto-toggle {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .pareto-toggle button {
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 120ms ease;
+      white-space: nowrap;
+    }
+
+    .pareto-toggle button:hover {
+      color: var(--text-primary);
+    }
+
+    .pareto-toggle button.active.rss {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    .pareto-toggle button.active.wc {
+      background: var(--amber-dim);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .pareto-collapse-btn svg {
+      transition: transform 160ms ease;
+    }
+
+    .pareto-collapse-btn[aria-expanded="false"] svg {
+      transform: rotate(-90deg);
+    }
+
+    .pareto-body.collapsed {
+      display: none;
+    }
+
+    .pareto-insight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .pareto-insight.wc-mode {
+      border-left-color: var(--amber);
+    }
+
+    .pareto-insight strong {
+      color: var(--text-primary);
+    }
+
+    .pareto-insight .insight-pct {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--blue-bright);
+      font-weight: 700;
+    }
+
+    .pareto-insight.wc-mode .insight-pct {
+      color: var(--amber-bright);
+    }
+
+    .pareto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pareto-row {
+      display: grid;
+      grid-template-columns: 28px minmax(180px, 240px) minmax(0, 1fr) 156px;
+      gap: 12px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid rgba(40, 51, 66, 0.78);
+    }
+
+    .pareto-row.is-top {
+      border-color: var(--blue-border);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .pareto-row.is-top.wc-mode {
+      border-color: var(--amber-border);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .pareto-rank {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .pareto-row.is-top .pareto-rank {
+      color: var(--blue-bright);
+    }
+
+    .pareto-row.is-top.wc-mode .pareto-rank {
+      color: var(--amber-bright);
+    }
+
+    .pareto-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .pareto-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pareto-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pareto-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pareto-sub .mono {
+      color: var(--text-secondary);
+    }
+
+    .pareto-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .pareto-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms ease;
+    }
+
+    .pareto-fill.rss {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .pareto-fill.wc {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+
+    .pareto-vals {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .pareto-primary {
+      font-weight: 700;
+      color: var(--blue-bright);
+    }
+
+    .pareto-primary.wc {
+      color: var(--amber-bright);
+    }
+
+    .pareto-secondary {
+      color: var(--text-muted);
+      font-size: 10.5px;
+    }
+
+    .pareto-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 0;
+    }
+
+    @media (max-width: 780px) {
+      .pareto-row {
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 6px 10px;
+      }
+      .pareto-track {
+        grid-column: 2 / 4;
+      }
+    }
+
+    /* ---------- ISO 2768-1 Controls & Reference Tabs ---------- */
+    .iso-preset-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+    }
+
+    .iso-preset-select {
+      background: transparent;
+      border: none;
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 5px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .iso-preset-select option {
+      background: #141b24;
+      color: var(--text-primary);
+    }
+
+    .tol-iso-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .iso-class-select {
+      width: 52px;
+      flex-shrink: 0;
+      background: var(--bg-base);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-sm);
+      color: var(--blue-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .iso-class-select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .iso-val-box {
+      flex: 1;
+      height: 33px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px dashed var(--blue-border);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue-bright);
+      white-space: nowrap;
+    }
+
+    .iso-val-box.warn-ring {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: var(--amber-border);
+      border-style: solid;
+      color: var(--amber-bright);
+    }
+
+    .iso-val-box.is-na {
+      background: rgba(148, 163, 184, 0.06);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .dfm-badge.na {
+      color: var(--text-secondary);
+      background: rgba(148, 163, 184, 0.12);
+      border-color: var(--border-strong);
+      cursor: help;
+    }
+
+    .ref-tabs {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .ref-tab {
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 120ms ease;
+      white-space: nowrap;
+    }
+
+    .ref-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .ref-tab.active {
+      background: var(--blue-dim);
+      border-color: var(--blue-border);
+      color: var(--blue-bright);
+    }
+
+    .ref-subpanel {
+      display: none;
+    }
+
+    .ref-subpanel.active {
+      display: block;
+    }
+
+    .iso-na-cell {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .iso-footnote {
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7h18" />
+            <path d="M7 7v10" />
+            <path d="M17 7v10" />
+            <path d="M7 13h10" />
+            <path d="M9 11l-2 2 2 2" />
+            <path d="M15 11l2 2-2 2" />
+            <path d="M3 7V4" />
+            <path d="M21 7V4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ShopFloor Tolerance</h1>
+          <span>1D Stack-Up Analysis &amp; Machine DFM Capability (mm)</span>
+        </div>
+      </div>
+
+      <div class="view-switch" role="tablist" aria-label="Workspace views">
+        <button type="button" class="view-tab" id="view-tab-stack" role="tab" aria-selected="true" aria-controls="view-stack">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16" /><path d="M4 12h12" /><path d="M4 18h8" /><path d="M18 14v6" /><path d="M15 17h6" />
+          </svg>
+          Stack-Up
+        </button>
+        <button type="button" class="view-tab" id="view-tab-machines" role="tab" aria-selected="false" aria-controls="view-machines">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          My Machines
+          <span class="tab-badge" id="my-machines-badge">0</span>
+        </button>
+      </div>
+
+      <div class="header-actions" id="stack-header-actions">
+        <button type="button" class="btn" id="reset-example-btn">Reset Example</button>
+        <button type="button" class="btn btn-amber" id="export-csv-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="view-panel active" id="view-stack" role="tabpanel" aria-labelledby="view-tab-stack">
+      <!-- Summary KPI Strip -->
+      <div class="summary-grid">
+        <div class="metric-card nominal">
+          <div class="metric-head">
+            <span class="metric-label">Nominal Gap</span>
+            <span class="metric-tag" id="tag-nominal">Centered</span>
+          </div>
+          <div class="metric-value">
+            <span id="out-nominal">+0.500</span><span class="metric-unit">mm</span>
+          </div>
+          <div class="metric-sub">
+            <span>Mean: <strong id="out-mean">+0.500 mm</strong></span>
+            <span>Parts: <strong id="out-count">3</strong></span>
+          </div>
+        </div>
+
+        <div class="metric-card wc" id="card-wc">
+          <div class="metric-head">
+            <span class="metric-label">Worst-Case (WC)</span>
+            <span class="metric-tag" id="tag-wc">Arithmetic</span>
+          </div>
+          <div class="metric-value">
+            &plusmn;<span id="out-wc-tol">0.163</span><span class="metric-unit">mm</span>
+          </div>
+          <div class="metric-sub">
+            <span>Min: <strong id="out-wc-min">+0.337 mm</strong></span>
+            <span>Max: <strong id="out-wc-max">+0.663 mm</strong></span>
+          </div>
+        </div>
+
+        <div class="metric-card rss" id="card-rss">
+          <div class="metric-head">
+            <span class="metric-label">RSS Statistical</span>
+            <span class="metric-tag" id="tag-rss">Root-Sum-Sq</span>
+          </div>
+          <div class="metric-value">
+            &plusmn;<span id="out-rss-tol">0.113</span><span class="metric-unit">mm</span>
+          </div>
+          <div class="metric-sub">
+            <span>Min: <strong id="out-rss-min">+0.387 mm</strong></span>
+            <span>Max: <strong id="out-rss-max">+0.613 mm</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Tolerance Bar Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot"></span>Worst-Case vs. RSS Clearance Envelope (Relative to 0)</h2>
+          <div class="toolbar-group">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="swatch wc"></span>Worst-Case</span>
+              <span class="legend-item"><span class="swatch rss"></span>RSS</span>
+              <span class="legend-item"><span class="swatch neg"></span>Interference (&lt; 0)</span>
+              <span class="legend-item"><span class="swatch datum"></span>0 Datum</span>
+            </div>
+            <span class="status-badge clearance" id="overall-status">Clearance</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap">
+            <svg id="range-svg" class="range-svg" viewBox="0 0 860 180" role="img" aria-label="Worst-Case versus RSS horizontal tolerance range bar relative to zero"></svg>
+          </div>
+          <div class="alert-banner interference" id="interference-banner">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span id="interference-msg">Interference Warning: minimum gap falls below zero.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pareto Sensitivity / % Contribution Card -->
+      <section class="card" id="pareto-card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot"></span>Pareto Sensitivity &amp; % Contribution</h2>
+          <div class="toolbar-group">
+            <div class="pareto-toggle" role="group" aria-label="Pareto metric">
+              <button type="button" id="pareto-mode-rss" class="active rss">RSS %</button>
+              <button type="button" id="pareto-mode-wc" class="wc">Worst-Case %</button>
+            </div>
+            <button type="button" class="btn btn-xs btn-ghost pareto-collapse-btn" id="pareto-collapse-btn" aria-expanded="true" aria-controls="pareto-body" title="Collapse or expand Pareto chart">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body pareto-body" id="pareto-body">
+          <div class="pareto-insight" id="pareto-insight">
+            Top Driver: <strong id="pareto-insight-text">Add parts with non-zero tolerances to see sensitivity.</strong>
+          </div>
+          <div class="pareto-list" id="pareto-list"></div>
+        </div>
+      </section>
+
+      <!-- Component Stack-Up Table Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="dot amber"></span>Component Stack-Up &amp; Machine Capabilities</h2>
+          <div class="toolbar-group">
+            <span class="status-badge clearance" id="dfm-summary-badge">DFM OK</span>
+            <span class="hint-text" id="rss-reduction-text">RSS Reduction: 30.8%</span>
+            <div class="iso-preset-wrap" title="Switch all rows to ISO 2768-1 tolerance class">
+              <select class="iso-preset-select" id="iso-preset-class" aria-label="Global ISO 2768-1 class">
+                <option value="f">f</option>
+                <option value="m" selected>m</option>
+                <option value="c">c</option>
+                <option value="v">v</option>
+              </select>
+              <button type="button" class="btn btn-xs" id="apply-iso-all-btn">Apply ISO 2768</button>
+            </div>
+            <button type="button" class="btn" id="paste-rows-btn" title="Paste rows from Excel or Google Sheets (or press Cmd+V anywhere)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              </svg>
+              Paste Rows
+            </button>
+            <button type="button" class="btn" id="copy-sheets-btn" title="Copy table as TSV to paste directly into Excel or Google Sheets">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span id="copy-sheets-label">Copy for Sheets</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="add-row-btn">+ Add Row</button>
+          </div>
+        </div>
+
+        <div class="card-body" style="padding-bottom: 0; padding-top: 12px;" id="dfm-top-banner-wrap">
+          <div class="paste-drawer" id="paste-drawer">
+            <div class="paste-drawer-head">
+              <span class="paste-drawer-title">Paste from Excel / Google Sheets (TSV or CSV)</span>
+              <button type="button" class="btn btn-xs btn-ghost" id="paste-close-btn" aria-label="Close paste drawer">&times; Close</button>
+            </div>
+            <textarea class="paste-textarea" id="paste-textarea" placeholder="Copy cells in Excel or Google Sheets and press Cmd+V here...&#10;&#10;Examples:&#10;Housing Width&#9;+&#9;50.00&#9;CNC Mill&#9;Auto&#10;Shaft&#9;-&#9;31.50&#9;Manual Lathe&#9;±0.08&#10;Spacer&#9;-18.00&#9;0.05"></textarea>
+            <div class="paste-format-hint">
+              Auto-detects tabs or commas, headers, and summary rows. Supports: <code>Name | Dir | Nominal | Machine | Mode | Tol+ | Tol-</code>, <code>Name | Dir | Nominal | ±Tol</code>, <code>Name | Nominal | ±Tol</code>, or <code>Name | Nominal</code>. Tip: you can also just press <strong>Cmd+V</strong> outside an input field.
+            </div>
+            <div class="paste-drawer-foot">
+              <span class="paste-preview-text" id="paste-preview-text">Waiting for pasted data...</span>
+              <div class="toolbar-group">
+                <select class="cell-select" id="paste-mode-select" style="width:auto; padding:5px 8px; font-size:12px" aria-label="Import mode">
+                  <option value="append">Append to table</option>
+                  <option value="replace">Replace current rows</option>
+                </select>
+                <button type="button" class="btn btn-primary" id="paste-import-btn" disabled>Import Rows</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert-banner dfm" id="dfm-banner">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="dfm-banner-msg">One or more custom tolerances are tighter than the selected machine's typical lower bound.</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="stack-table">
+            <thead>
+              <tr>
+                <th class="c" style="width:34px">#</th>
+                <th style="width:170px">Part / Feature</th>
+                <th class="c" style="width:48px">Dir</th>
+                <th class="r" style="width:98px">Nominal (mm)</th>
+                <th style="width:245px">Machine / Process</th>
+                <th style="width:118px">Tol Mode</th>
+                <th class="r" style="width:170px">Tolerance (mm)</th>
+                <th style="width:136px">% Contrib</th>
+                <th style="width:130px">DFM Status</th>
+                <th class="c" style="width:38px"></th>
+              </tr>
+            </thead>
+            <tbody id="stack-tbody"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state" style="display:none">
+            No components in stack-up. Click <strong>+ Add Row</strong> to begin.
+          </div>
+        </div>
+
+        <div class="table-footer">
+          <span class="hint-text">Auto-saved to browser storage (<code>localStorage</code>). All values in <strong>mm</strong>. Asymmetric inputs use positive allowance magnitudes (<code>+u / −l</code>).</span>
+          <button type="button" class="btn btn-ghost" id="toggle-ref-btn" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+            Machine Reference Table
+          </button>
+        </div>
+      </section>
+
+      <!-- Collapsible Machine & ISO 2768-1 Reference Table -->
+      <section class="card ref-panel" id="ref-panel">
+        <div class="card-header">
+          <div class="toolbar-group">
+            <h2 class="card-title"><span class="dot"></span>Reference Tables</h2>
+            <div class="ref-tabs" role="tablist" aria-label="Reference table tabs">
+              <button type="button" class="ref-tab active" id="ref-tab-machines" role="tab" aria-selected="true" aria-controls="ref-sub-machines">Machine Capabilities</button>
+              <button type="button" class="ref-tab" id="ref-tab-iso" role="tab" aria-selected="false" aria-controls="ref-sub-iso">ISO 2768-1 Linear Table</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span class="hint-text" id="ref-panel-hint">Reflects your custom machines &amp; saved overrides</span>
+            <button type="button" class="btn btn-xs btn-primary" id="goto-machines-btn">Add / Edit Machines &rarr;</button>
+          </div>
+        </div>
+        <div class="ref-subpanel active" id="ref-sub-machines" role="tabpanel" aria-labelledby="ref-tab-machines">
+          <div class="table-wrap">
+            <table class="cap-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Machine / Process</th>
+                  <th>Typical Achievable (&plusmn; mm)</th>
+                  <th>Auto Default (&plusmn; mm)</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="cap-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="ref-subpanel" id="ref-sub-iso" role="tabpanel" aria-labelledby="ref-tab-iso">
+          <div class="table-wrap">
+            <table class="cap-table">
+              <thead>
+                <tr>
+                  <th>Nominal Range (mm)</th>
+                  <th>f &mdash; Fine (&plusmn; mm)</th>
+                  <th>m &mdash; Medium (&plusmn; mm)</th>
+                  <th>c &mdash; Coarse (&plusmn; mm)</th>
+                  <th>v &mdash; Very Coarse (&plusmn; mm)</th>
+                </tr>
+              </thead>
+              <tbody id="iso-ref-tbody"></tbody>
+            </table>
+          </div>
+          <div class="iso-footnote">
+            ISO 2768-1 general tolerances for linear dimensions (bilateral &plusmn; mm). Lookups use <code>|Nominal|</code>. Values below <code>0.5 mm</code>, above <code>4000 mm</code>, or marked <code>N/A</code> must be individually toleranced on the drawing.
+          </div>
+        </div>
+      </section>
+      </div> <!-- /#view-stack -->
+
+      <!-- VIEW 2: MY MACHINES MANAGER -->
+      <div class="view-panel" id="view-machines" role="tabpanel" aria-labelledby="view-tab-machines">
+        <!-- Add / Edit Machine Form -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot amber"></span><span id="mach-form-title">Add Your Shop Machine</span></h2>
+            <span class="hint-text">Saved locally to <code>localStorage</code> &mdash; appears immediately in every stack-up dropdown</span>
+          </div>
+          <div class="card-body">
+            <div class="editing-banner" id="mach-editing-banner">
+              <span id="mach-editing-text">Editing machine settings</span>
+              <button type="button" class="btn btn-xs" id="mach-cancel-edit-btn">Cancel Edit</button>
+            </div>
+            <form id="machine-form" novalidate>
+              <div class="machine-form-grid">
+                <div class="form-field">
+                  <label for="mf-name">Machine / Process Name</label>
+                  <input type="text" class="cell-input" id="mf-name" placeholder="e.g., Haas VF-2 (Bay 1)" maxlength="60" required />
+                </div>
+                <div class="form-field">
+                  <label for="mf-cat">Category</label>
+                  <select class="cell-select" id="mf-cat">
+                    <option value="Custom">My Shop (Custom)</option>
+                    <option value="Machining">Machining</option>
+                    <option value="Cutting">Cutting</option>
+                    <option value="Sheet Metal">Sheet Metal</option>
+                    <option value="Additive">Additive</option>
+                    <option value="Forming/Welding">Forming/Welding</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="mf-min">Min Floor (&plusmn; mm)</label>
+                  <input type="number" step="0.001" min="0" class="cell-input num" id="mf-min" placeholder="0.015" required />
+                </div>
+                <div class="form-field">
+                  <label for="mf-max">Max Typical (&plusmn; mm)</label>
+                  <input type="number" step="0.001" min="0" class="cell-input num" id="mf-max" placeholder="0.075" required />
+                </div>
+                <div class="form-field">
+                  <label for="mf-typ">Auto Default (&plusmn; mm)</label>
+                  <input type="number" step="0.001" min="0" class="cell-input num" id="mf-typ" placeholder="0.030" required />
+                </div>
+              </div>
+              <div class="machine-form-row2">
+                <div class="form-field">
+                  <label for="mf-note">Shop Notes (Optional)</label>
+                  <input type="text" class="cell-input" id="mf-note" placeholder="e.g., 6061 aluminum, Kurt vise, warm-up 15 min" maxlength="120" />
+                </div>
+                <div class="toolbar-group">
+                  <button type="button" class="btn" id="mf-clear-btn">Clear</button>
+                  <button type="submit" class="btn btn-primary" id="mf-submit-btn">+ Save Machine</button>
+                </div>
+              </div>
+              <div class="form-error" id="mf-error" role="alert"></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Custom Shop Machines List -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot"></span>My Saved Shop Machines</h2>
+            <span class="hint-text" id="custom-count-label">0 custom machines saved</span>
+          </div>
+          <div class="table-wrap">
+            <table class="cap-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Machine / Process</th>
+                  <th>Typical Range (&plusmn; mm)</th>
+                  <th>Auto Default (&plusmn; mm)</th>
+                  <th>Notes</th>
+                  <th style="width:190px; text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="custom-machines-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="custom-machines-empty">
+              No custom machines added yet. Use the form above to save the specific machines in your shop (e.g., Haas VF-2, Tormach 1100, Prusa MK4).
+            </div>
+          </div>
+        </section>
+
+        <!-- Built-In Machine Defaults (Editable Overrides) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot"></span>Built-In Process Defaults (Customize &amp; Save)</h2>
+            <button type="button" class="btn btn-xs btn-ghost" id="restore-all-builtin-btn" style="display:none">Restore All Factory Defaults</button>
+          </div>
+          <div class="table-wrap">
+            <table class="cap-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Machine / Process</th>
+                  <th>Typical Range (&plusmn; mm)</th>
+                  <th>Auto Default (&plusmn; mm)</th>
+                  <th>Notes</th>
+                  <th style="width:190px; text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="builtin-machines-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div> <!-- /#view-machines -->
+    </main>
+
+    <footer class="app-footer">
+      ShopFloor Tolerance &middot; Offline-ready single-file utility &middot; All dimensions in millimeters (mm)
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Saved</div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "shopfloor_tolerance_v1";
+      const MACHINES_STORAGE_KEY = "shopfloor_tolerance_machines_v1";
+      const EPS = 1e-9;
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ---------- Machine / Process Capability Database (mm, bilateral ±) ----------
+      const PROCESS_CATEGORIES = [
+        "Machining",
+        "Cutting",
+        "Sheet Metal",
+        "Additive",
+        "Forming/Welding"
+      ];
+
+      const BASE_MACHINES = [
+        // Machining
+        { id: "surface_grinder", name: "Surface Grinder",   category: "Machining",       minTol: 0.005, maxTol: 0.025, typical: 0.013, note: "Precision flat faces & bearing seats" },
+        { id: "cnc_mill",        name: "CNC Mill",          category: "Machining",       minTol: 0.025, maxTol: 0.125, typical: 0.050, note: "Standard 3-axis milled pockets & features" },
+        { id: "cnc_lathe",       name: "CNC Lathe",         category: "Machining",       minTol: 0.013, maxTol: 0.075, typical: 0.038, note: "Turned diameters, shoulders & bores" },
+        { id: "manual_mill",     name: "Manual Mill",       category: "Machining",       minTol: 0.075, maxTol: 0.250, typical: 0.125, note: "General manual milling with DRO" },
+        { id: "manual_lathe",    name: "Manual Lathe",      category: "Machining",       minTol: 0.050, maxTol: 0.200, typical: 0.100, note: "Conventional turned spacers & shafts" },
+        { id: "drill_press",     name: "Drill Press",       category: "Machining",       minTol: 0.150, maxTol: 0.500, typical: 0.250, note: "Standard twist-drill holes / depths" },
+
+        // Cutting
+        { id: "wire_edm",        name: "Wire EDM",          category: "Cutting",         minTol: 0.003, maxTol: 0.013, typical: 0.008, note: "Ultra-tight profiles in conductive metals" },
+        { id: "laser_cutter",    name: "Laser Cutter",      category: "Cutting",         minTol: 0.050, maxTol: 0.250, typical: 0.125, note: "Thin-to-mid sheet plate profiles" },
+        { id: "waterjet",        name: "Waterjet",          category: "Cutting",         minTol: 0.075, maxTol: 0.250, typical: 0.150, note: "Thick plate, zero HAZ, slight taper" },
+        { id: "plasma",          name: "Plasma",            category: "Cutting",         minTol: 0.500, maxTol: 1.500, typical: 0.800, note: "Structural plate cutting" },
+        { id: "band_saw",        name: "Band Saw",          category: "Cutting",         minTol: 0.500, maxTol: 2.000, typical: 1.000, note: "Raw stock cut-to-length blanks" },
+
+        // Sheet Metal
+        { id: "press_brake",     name: "Press Brake",       category: "Sheet Metal",     minTol: 0.250, maxTol: 1.000, typical: 0.500, note: "Formed bend flanges & offsets" },
+        { id: "shear",           name: "Shear",             category: "Sheet Metal",     minTol: 0.250, maxTol: 1.500, typical: 0.600, note: "Straight sheared sheet edges" },
+
+        // Additive
+        { id: "sla_printer",     name: "SLA Printer",       category: "Additive",        minTol: 0.050, maxTol: 0.200, typical: 0.100, note: "Resin prints; watch post-cure shrinkage" },
+        { id: "fdm_printer",     name: "FDM Printer",       category: "Additive",        minTol: 0.200, maxTol: 0.500, typical: 0.300, note: "Filament prints; layer & warp variance" },
+
+        // Forming / Welding
+        { id: "injection_mold",  name: "Injection Molding", category: "Forming/Welding", minTol: 0.050, maxTol: 0.250, typical: 0.125, note: "Commercial molded polymer features" },
+        { id: "sand_casting",    name: "Sand Casting",      category: "Forming/Welding", minTol: 0.500, maxTol: 2.000, typical: 1.000, note: "As-cast faces prior to machining" },
+        { id: "mig_tig_weld",    name: "MIG/TIG Welding",   category: "Forming/Welding", minTol: 0.500, maxTol: 2.500, typical: 1.000, note: "Weldment distortion & assembly stack" }
+      ];
+
+      let customMachines = [];
+      let machineOverrides = {}; // { [baseId]: { minTol, maxTol, typical, note } }
+      let MACHINES = [];
+      let MACHINE_MAP = {};
+      let customMachSeq = 1;
+
+      function sanitizeNum(val, fallback = 0) {
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      }
+
+      function rebuildMachineCatalog() {
+        const builtIns = BASE_MACHINES.map((base) => {
+          const ov = machineOverrides[base.id];
+          if (ov) {
+            return {
+              ...base,
+              minTol: sanitizeNum(ov.minTol, base.minTol),
+              maxTol: Math.max(sanitizeNum(ov.maxTol, base.maxTol), sanitizeNum(ov.minTol, base.minTol)),
+              typical: sanitizeNum(ov.typical, base.typical),
+              note: typeof ov.note === "string" ? ov.note : base.note,
+              isCustom: false,
+              isCustomized: true
+            };
+          }
+          return { ...base, isCustom: false, isCustomized: false };
+        });
+
+        const customs = customMachines.map((c) => ({
+          ...c,
+          isCustom: true,
+          isCustomized: false
+        }));
+
+        // Put user's custom shop machines first in MACHINES so they're prioritized cleanly
+        MACHINES = [...customs, ...builtIns];
+        MACHINE_MAP = Object.fromEntries(MACHINES.map((m) => [m.id, m]));
+      }
+
+      function loadMachines() {
+        try {
+          const raw = localStorage.getItem(MACHINES_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (Array.isArray(parsed.customMachines)) {
+                customMachines = parsed.customMachines
+                  .filter((c) => c && typeof c.name === "string" && c.name.trim())
+                  .map((c) => {
+                    const minTol = sanitizeNum(c.minTol, 0.025);
+                    const maxTol = Math.max(sanitizeNum(c.maxTol, Math.max(minTol, 0.1)), minTol);
+                    const typical = sanitizeNum(c.typical, (minTol + maxTol) / 2);
+                    return {
+                      id: typeof c.id === "string" && c.id ? c.id : `custom_${Date.now().toString(36)}_${customMachSeq++}`,
+                      name: c.name.trim(),
+                      category: typeof c.category === "string" && c.category ? c.category : "Custom",
+                      minTol,
+                      maxTol,
+                      typical,
+                      note: typeof c.note === "string" ? c.note.trim() : ""
+                    };
+                  });
+              }
+              if (parsed.overrides && typeof parsed.overrides === "object") {
+                machineOverrides = {};
+                const validBaseIds = new Set(BASE_MACHINES.map((b) => b.id));
+                Object.entries(parsed.overrides).forEach(([k, v]) => {
+                  if (validBaseIds.has(k) && v && typeof v === "object") {
+                    const minTol = sanitizeNum(v.minTol, 0.025);
+                    const maxTol = Math.max(sanitizeNum(v.maxTol, minTol), minTol);
+                    const typical = sanitizeNum(v.typical, (minTol + maxTol) / 2);
+                    machineOverrides[k] = {
+                      minTol,
+                      maxTol,
+                      typical,
+                      note: typeof v.note === "string" ? v.note : ""
+                    };
+                  }
+                });
+              }
+            }
+          }
+        } catch (_) {
+          // Ignore storage read errors
+        }
+        rebuildMachineCatalog();
+      }
+
+      function saveMachines() {
+        try {
+          localStorage.setItem(MACHINES_STORAGE_KEY, JSON.stringify({
+            customMachines,
+            overrides: machineOverrides
+          }));
+        } catch (_) {
+          // Ignore storage write errors
+        }
+      }
+
+      function getMachine(id) {
+        return MACHINE_MAP[id] || MACHINE_MAP.cnc_mill;
+      }
+
+      function fmtRange(m) {
+        return `±${m.minTol.toFixed(3)}–${m.maxTol.toFixed(3)} mm`;
+      }
+
+      // Dynamic suggestions of more precise processes for a target bilateral tolerance
+      function suggestAlternatives(currentMachine, targetHalfBand) {
+        const candidates = MACHINES
+          .filter((m) => m.id !== currentMachine.id && m.minTol < currentMachine.minTol - EPS)
+          .sort((a, b) => a.minTol - b.minTol);
+
+        // First prefer processes that can achieve targetHalfBand
+        const capable = candidates.filter((m) => m.minTol <= targetHalfBand + EPS);
+        const pool = capable.length > 0 ? capable : candidates;
+
+        // Sort capable from most practical (largest minTol still capable) to ultra-precise
+        const ordered = capable.length > 0
+          ? [...pool].sort((a, b) => b.minTol - a.minTol)
+          : pool;
+
+        // Always keep up to 3 distinct helpful options, preferring classic precision machining/EDM
+        const picks = [];
+        for (const c of ordered) {
+          if (picks.length >= 3) break;
+          picks.push(c);
+        }
+        // If target is tighter than even Wire EDM, show Wire EDM & Surface Grinder explicitly
+        if (capable.length === 0) {
+          return [MACHINE_MAP.wire_edm, MACHINE_MAP.surface_grinder, MACHINE_MAP.cnc_lathe]
+            .filter((m) => m.id !== currentMachine.id)
+            .slice(0, 3);
+        }
+        return picks;
+      }
+
+      // ---------- Toast ----------
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+      }
+
+      // ---------- ISO 2768-1 General Tolerances for Linear Dimensions (mm, ±) ----------
+      const ISO_2768_CLASSES = ["f", "m", "c", "v"];
+      const ISO_2768_CLASS_LABELS = {
+        f: "f — Fine",
+        m: "m — Medium",
+        c: "c — Coarse",
+        v: "v — Very Coarse"
+      };
+      const ISO_2768_TABLE = [
+        { label: "0.5 to 3",      min: 0.5,  minInc: true,  max: 3,    f: 0.05, m: 0.10, c: 0.20, v: null },
+        { label: ">3 to 6",       min: 3,    minInc: false, max: 6,    f: 0.05, m: 0.10, c: 0.30, v: 0.50 },
+        { label: ">6 to 30",      min: 6,    minInc: false, max: 30,   f: 0.10, m: 0.20, c: 0.50, v: 1.00 },
+        { label: ">30 to 120",    min: 30,   minInc: false, max: 120,  f: 0.15, m: 0.30, c: 0.80, v: 1.50 },
+        { label: ">120 to 400",   min: 120,  minInc: false, max: 400,  f: 0.20, m: 0.50, c: 1.20, v: 2.50 },
+        { label: ">400 to 1000",  min: 400,  minInc: false, max: 1000, f: 0.30, m: 0.80, c: 2.00, v: 4.00 },
+        { label: ">1000 to 2000", min: 1000, minInc: false, max: 2000, f: 0.50, m: 1.20, c: 3.00, v: 6.00 },
+        { label: ">2000 to 4000", min: 2000, minInc: false, max: 4000, f: null, m: 2.00, c: 4.00, v: 8.00 }
+      ];
+
+      function validIsoClass(cls) {
+        const c = String(cls || "").toLowerCase();
+        return ISO_2768_CLASSES.includes(c) ? c : "m";
+      }
+
+      function lookupIso2768(nominal, isoClass) {
+        const cls = validIsoClass(isoClass);
+        const raw = Number(nominal);
+        const absNom = Math.abs(Number.isFinite(raw) ? raw : 0);
+        const band = ISO_2768_TABLE.find((b) =>
+          b.minInc
+            ? absNom >= b.min - EPS && absNom <= b.max + EPS
+            : absNom > b.min + EPS && absNom <= b.max + EPS
+        );
+        if (!band) {
+          return {
+            value: null,
+            band: null,
+            cls,
+            reason: `ISO 2768-1 covers 0.5 to 4000 mm (|${absNom.toFixed(2)}| mm is out of range).`
+          };
+        }
+        const val = band[cls];
+        if (val === null) {
+          return {
+            value: null,
+            band,
+            cls,
+            reason: `ISO 2768-${cls} is N/A for ${band.label} mm.`
+          };
+        }
+        return { value: val, band, cls, reason: "" };
+      }
+
+      // ---------- Default 3-Part Example ----------
+      const DEFAULT_ROWS = [
+        { name: "Housing Bore Width", dir: 1,  nominal: 50.00, machineId: "cnc_mill",        tolMode: "auto", tolSym: 0.050, tolPlus: 0.050, tolMinus: 0.050, isoClass: "m" },
+        { name: "Bearing Seat",       dir: -1, nominal: 18.00, machineId: "surface_grinder", tolMode: "auto", tolSym: 0.013, tolPlus: 0.013, tolMinus: 0.013, isoClass: "m" },
+        { name: "Spacer Ring",        dir: -1, nominal: 31.50, machineId: "manual_lathe",    tolMode: "auto", tolSym: 0.100, tolPlus: 0.100, tolMinus: 0.100, isoClass: "m" }
+      ];
+
+      let nextId = 1;
+      let rows = [];
+
+      function sanitizeRow(raw) {
+        const machine = getMachine(raw?.machineId);
+        const mode = raw?.tolMode === "sym" || raw?.tolMode === "asym" || raw?.tolMode === "iso" ? raw.tolMode : "auto";
+        const nom = Number.isFinite(Number(raw?.nominal)) ? Number(raw.nominal) : 0;
+        const tolSym = Number.isFinite(Number(raw?.tolSym)) ? Math.abs(Number(raw.tolSym)) : machine.typical;
+        const tolPlus = Number.isFinite(Number(raw?.tolPlus)) ? Math.abs(Number(raw.tolPlus)) : machine.typical;
+        const tolMinus = Number.isFinite(Number(raw?.tolMinus)) ? Math.abs(Number(raw.tolMinus)) : machine.typical;
+        const isoClass = validIsoClass(raw?.isoClass);
+        return {
+          id: nextId++,
+          name: typeof raw?.name === "string" ? raw.name : "",
+          dir: raw?.dir === 1 ? 1 : -1,
+          nominal: nom,
+          machineId: machine.id,
+          tolMode: mode,
+          tolSym,
+          tolPlus,
+          tolMinus,
+          isoClass
+        };
+      }
+
+      function loadRows() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              rows = parsed.map(sanitizeRow);
+              return;
+            }
+          }
+        } catch (_) {
+          // Ignore storage read errors
+        }
+        rows = DEFAULT_ROWS.map(sanitizeRow);
+      }
+
+      function saveRows() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(rows.map((r) => ({
+            name: r.name,
+            dir: r.dir,
+            nominal: r.nominal,
+            machineId: r.machineId,
+            tolMode: r.tolMode,
+            tolSym: r.tolSym,
+            tolPlus: r.tolPlus,
+            tolMinus: r.tolMinus,
+            isoClass: validIsoClass(r.isoClass)
+          }))));
+        } catch (_) {
+          // Ignore storage quota / disabled errors
+        }
+      }
+
+      // ---------- Row Math & DFM Evaluation ----------
+      function evaluateRow(row) {
+        const machine = getMachine(row.machineId);
+        const nom = Number.isFinite(row.nominal) ? row.nominal : 0;
+        let u = 0; // upper allowance magnitude (+)
+        let l = 0; // lower allowance magnitude (-)
+        let isoInfo = null;
+        let isoNa = false;
+
+        if (row.tolMode === "auto") {
+          u = machine.typical;
+          l = machine.typical;
+        } else if (row.tolMode === "iso") {
+          isoInfo = lookupIso2768(nom, row.isoClass);
+          if (isoInfo.value === null) {
+            isoNa = true;
+            u = 0;
+            l = 0;
+          } else {
+            u = isoInfo.value;
+            l = isoInfo.value;
+          }
+        } else if (row.tolMode === "sym") {
+          u = Math.abs(Number.isFinite(row.tolSym) ? row.tolSym : 0);
+          l = u;
+        } else {
+          u = Math.abs(Number.isFinite(row.tolPlus) ? row.tolPlus : 0);
+          l = Math.abs(Number.isFinite(row.tolMinus) ? row.tolMinus : 0);
+        }
+
+        const halfBand = (u + l) / 2;
+        const midpoint = row.dir * (nom + (u - l) / 2);
+
+        const isCustom = row.tolMode !== "auto";
+        const isTooTight = isCustom && !isoNa && halfBand < machine.minTol - EPS;
+        const alts = isTooTight ? suggestAlternatives(machine, halfBand) : [];
+        const beyondAll = isTooTight && halfBand < MACHINE_MAP.wire_edm.minTol - EPS;
+
+        let warningText = "";
+        if (isoNa && isoInfo) {
+          warningText = isoInfo.reason;
+        } else if (isTooTight) {
+          const altNames = alts.map((a) => a.name).join(", ");
+          const prefix = row.tolMode === "iso" ? `ISO 2768-${isoInfo.cls} (±${halfBand.toFixed(3)} mm)` : `±${halfBand.toFixed(3)} mm`;
+          warningText = beyondAll
+            ? `${prefix} is tighter than standard shop-floor limits (even Wire EDM starts at ±${MACHINE_MAP.wire_edm.minTol.toFixed(3)} mm). Review datum design or consider lapping/precision grinding.`
+            : `${prefix} is tighter than ${machine.name}'s typical floor (±${machine.minTol.toFixed(3)} mm). Consider ${altNames}.`;
+        }
+
+        return { machine, u, l, nom, halfBand, midpoint, isTooTight, alts, beyondAll, warningText, isoInfo, isoNa, wcPct: 0, rssPct: 0, isTopDriver: false };
+      }
+
+      // Compute % contributions across evaluated rows for Pareto / sensitivity analysis
+      function computeRowContributions(evals) {
+        let wcTol = 0;
+        let rssSq = 0;
+        evals.forEach((ev) => {
+          wcTol += ev.halfBand;
+          rssSq += ev.halfBand * ev.halfBand;
+        });
+
+        let topIdx = -1;
+        let bestRssPct = -1;
+        let bestWcPct = -1;
+
+        evals.forEach((ev, idx) => {
+          ev.wcPct = wcTol > EPS ? (ev.halfBand / wcTol) * 100 : 0;
+          ev.rssPct = rssSq > EPS ? ((ev.halfBand * ev.halfBand) / rssSq) * 100 : 0;
+          ev.isTopDriver = false;
+          if (rssSq > EPS && (ev.rssPct > bestRssPct + EPS || (Math.abs(ev.rssPct - bestRssPct) <= EPS && ev.wcPct > bestWcPct + EPS))) {
+            bestRssPct = ev.rssPct;
+            bestWcPct = ev.wcPct;
+            topIdx = idx;
+          }
+        });
+
+        if (topIdx >= 0) {
+          evals[topIdx].isTopDriver = true;
+        }
+        return { wcTol, rssSq, rssTol: Math.sqrt(rssSq), topIdx };
+      }
+
+      // ---------- Formatting ----------
+      function fmtSigned(val, dec = 3) {
+        const cleaned = Math.abs(val) < EPS ? 0 : val;
+        const s = Math.abs(cleaned).toFixed(dec);
+        if (cleaned < 0) return "-" + s;
+        if (cleaned > 0) return "+" + s;
+        return "0." + "0".repeat(dec);
+      }
+
+      function fmtNum(val, dec = 3) {
+        const cleaned = Math.abs(val) < EPS ? 0 : val;
+        return cleaned.toFixed(dec);
+      }
+
+      function buildMachineOptionsHTML(selectedId) {
+        const groups = [];
+        if (customMachines.length > 0) {
+          const opts = customMachines
+            .map((m) => `<option value="${escapeHtml(m.id)}"${m.id === selectedId ? " selected" : ""}>${escapeHtml(m.name)}</option>`)
+            .join("");
+          groups.push(`<optgroup label="★ My Shop Machines">${opts}</optgroup>`);
+        }
+        PROCESS_CATEGORIES.forEach((cat) => {
+          const opts = MACHINES
+            .filter((m) => !m.isCustom && m.category === cat)
+            .map((m) => {
+              const suffix = m.isCustomized ? " *" : "";
+              return `<option value="${escapeHtml(m.id)}"${m.id === selectedId ? " selected" : ""}>${escapeHtml(m.name)}${suffix}</option>`;
+            })
+            .join("");
+          if (opts) {
+            groups.push(`<optgroup label="${escapeHtml(cat)}">${opts}</optgroup>`);
+          }
+        });
+        return groups.join("");
+      }
+
+      // ---------- DOM Refs ----------
+      const tbody = document.getElementById("stack-tbody");
+      const emptyState = document.getElementById("empty-state");
+      const addRowBtn = document.getElementById("add-row-btn");
+      const resetExampleBtn = document.getElementById("reset-example-btn");
+      const exportCsvBtn = document.getElementById("export-csv-btn");
+      const toggleRefBtn = document.getElementById("toggle-ref-btn");
+      const refPanel = document.getElementById("ref-panel");
+      const capTbody = document.getElementById("cap-tbody");
+
+      const outNominal = document.getElementById("out-nominal");
+      const outMean = document.getElementById("out-mean");
+      const outCount = document.getElementById("out-count");
+      const tagNominal = document.getElementById("tag-nominal");
+      const outWcTol = document.getElementById("out-wc-tol");
+      const outWcMin = document.getElementById("out-wc-min");
+      const outWcMax = document.getElementById("out-wc-max");
+      const outRssTol = document.getElementById("out-rss-tol");
+      const outRssMin = document.getElementById("out-rss-min");
+      const outRssMax = document.getElementById("out-rss-max");
+      const cardWc = document.getElementById("card-wc");
+      const cardRss = document.getElementById("card-rss");
+      const tagWc = document.getElementById("tag-wc");
+      const tagRss = document.getElementById("tag-rss");
+      const overallStatus = document.getElementById("overall-status");
+      const rangeSvg = document.getElementById("range-svg");
+      const interferenceBanner = document.getElementById("interference-banner");
+      const interferenceMsg = document.getElementById("interference-msg");
+      const dfmSummaryBadge = document.getElementById("dfm-summary-badge");
+      const dfmBanner = document.getElementById("dfm-banner");
+      const dfmBannerMsg = document.getElementById("dfm-banner-msg");
+      const rssReductionText = document.getElementById("rss-reduction-text");
+
+      const paretoModeRssBtn = document.getElementById("pareto-mode-rss");
+      const paretoModeWcBtn = document.getElementById("pareto-mode-wc");
+      const paretoCollapseBtn = document.getElementById("pareto-collapse-btn");
+      const paretoBody = document.getElementById("pareto-body");
+      const paretoInsight = document.getElementById("pareto-insight");
+      const paretoList = document.getElementById("pareto-list");
+      let paretoMode = "rss"; // "rss" | "wc"
+
+      // ---------- SVG Range Chart ----------
+      function computeNiceStep(span, targetTicks = 6) {
+        if (!Number.isFinite(span) || span <= 0) return 0.1;
+        const raw = span / targetTicks;
+        const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        const norm = raw / mag;
+        if (norm <= 1) return 1 * mag;
+        if (norm <= 2) return 2 * mag;
+        if (norm <= 2.5) return 2.5 * mag;
+        if (norm <= 5) return 5 * mag;
+        return 10 * mag;
+      }
+
+      function renderSvgChart(nom, mean, wcTol, rssTol) {
+        const wcMin = mean - wcTol;
+        const wcMax = mean + wcTol;
+        const rssMin = mean - rssTol;
+        const rssMax = mean + rssTol;
+
+        let dataMin = Math.min(0, wcMin, nom);
+        let dataMax = Math.max(0, wcMax, nom);
+        let span = dataMax - dataMin;
+        if (span < EPS) {
+          dataMin = -0.5;
+          dataMax = 0.5;
+          span = 1;
+        }
+        const pad = span * 0.15;
+        const step = computeNiceStep(span + pad * 2, 7);
+        const axisMin = Math.floor((dataMin - pad) / step) * step;
+        const axisMax = Math.ceil((dataMax + pad) / step) * step;
+        const axisSpan = Math.max(axisMax - axisMin, step);
+
+        const W = 860;
+        const ml = 116;
+        const mr = 34;
+        const plotW = W - ml - mr;
+        const xOf = (v) => ml + ((v - axisMin) / axisSpan) * plotW;
+
+        const xZero = xOf(0);
+        const xMean = xOf(mean);
+        const xNom = xOf(nom);
+        const xWcMin = xOf(wcMin);
+        const xWcMax = xOf(wcMax);
+        const xRssMin = xOf(rssMin);
+        const xRssMax = xOf(rssMax);
+
+        const wcInterferes = wcMin < -EPS;
+        const rssInterferes = rssMin < -EPS;
+        const isShifted = Math.abs(mean - nom) > 1e-6;
+
+        const wcTrackY = 48;
+        const rssTrackY = 102;
+        const barH = 22;
+        const axisY = 146;
+
+        const ticks = [];
+        for (let i = 0; i <= 14; i++) {
+          const val = axisMin + i * step;
+          if (val > axisMax + step * 0.01) break;
+          ticks.push(Math.abs(val) < step * 1e-6 ? 0 : val);
+        }
+
+        const tickDec = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3;
+        const fmtTick = (v) => (Math.abs(v) < EPS ? "0" : v.toFixed(tickDec));
+
+        const wcFill = wcInterferes ? "url(#g-red)" : "url(#g-amber)";
+        const wcStroke = wcInterferes ? "#f87171" : "#fbbf24";
+        const rssFill = rssInterferes ? "url(#g-red)" : "url(#g-blue)";
+        const rssStroke = rssInterferes ? "#f87171" : "#7dd3fc";
+
+        const wcNegW = wcMin < 0 ? Math.max(0, Math.min(xZero, xWcMax) - xWcMin) : 0;
+        const rssNegW = rssMin < 0 ? Math.max(0, Math.min(xZero, xRssMax) - xRssMin) : 0;
+
+        const minLblPos = (x) => (x < ml + 64 ? { x: x + 3, anchor: "start" } : { x: x - 6, anchor: "end" });
+        const maxLblPos = (x) => (x > W - mr - 64 ? { x: x - 3, anchor: "end" } : { x: x + 6, anchor: "start" });
+
+        const wcMinL = minLblPos(xWcMin);
+        const wcMaxL = maxLblPos(xWcMax);
+        const rssMinL = minLblPos(xRssMin);
+        const rssMaxL = maxLblPos(xRssMax);
+
+        const wcDrawW = Math.max(xWcMax - xWcMin, 3);
+        const wcDrawX = wcDrawW === 3 ? xMean - 1.5 : xWcMin;
+        const rssDrawW = Math.max(xRssMax - xRssMin, 3);
+        const rssDrawX = rssDrawW === 3 ? xMean - 1.5 : xRssMin;
+
+        const parts = [
+          `<defs>
+            <linearGradient id="g-amber" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#d97706" stop-opacity="0.72" />
+              <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#d97706" stop-opacity="0.72" />
+            </linearGradient>
+            <linearGradient id="g-blue" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0284c7" stop-opacity="0.75" />
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.75" />
+            </linearGradient>
+            <linearGradient id="g-red" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#dc2626" stop-opacity="0.82" />
+              <stop offset="50%" stop-color="#ef4444" stop-opacity="0.94" />
+              <stop offset="100%" stop-color="#dc2626" stop-opacity="0.82" />
+            </linearGradient>
+            <pattern id="p-neg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#ef4444" stroke-width="2" stroke-opacity="0.16" />
+            </pattern>
+          </defs>`,
+          `<rect x="${ml}" y="26" width="${plotW}" height="${axisY - 26}" rx="4" fill="#0c1015" stroke="#222c38" stroke-width="1" />`
+        ];
+
+        // Shaded interference region (< 0)
+        if (axisMin < 0 && xZero > ml) {
+          const zW = Math.min(xZero, ml + plotW) - ml;
+          parts.push(
+            `<rect x="${ml}" y="26" width="${zW}" height="${axisY - 26}" fill="rgba(239,68,68,0.08)" />`,
+            `<rect x="${ml}" y="26" width="${zW}" height="${axisY - 26}" fill="url(#p-neg)" />`,
+            zW > 95
+              ? `<text x="${ml + 8}" y="40" fill="#f87171" font-family="var(--font-sans)" font-size="9.5" font-weight="700" letter-spacing="0.08em" opacity="0.88">INTERFERENCE (&lt; 0)</text>`
+              : ""
+          );
+        }
+
+        // Gridlines & ticks
+        ticks.forEach((v) => {
+          const x = xOf(v);
+          if (x < ml - 1 || x > ml + plotW + 1) return;
+          const isZero = Math.abs(v) < EPS;
+          if (!isZero) {
+            parts.push(`<line x1="${x.toFixed(1)}" y1="26" x2="${x.toFixed(1)}" y2="${axisY}" stroke="#222c38" stroke-width="1" stroke-dasharray="2,3" />`);
+          }
+          parts.push(
+            `<line x1="${x.toFixed(1)}" y1="${axisY}" x2="${x.toFixed(1)}" y2="${axisY + 5}" stroke="${isZero ? "#e6edf3" : "#4b5a6d"}" stroke-width="${isZero ? 1.6 : 1}" />`,
+            `<text x="${x.toFixed(1)}" y="${axisY + 19}" text-anchor="middle" fill="${isZero ? "#e6edf3" : "#8090a3"}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="${isZero ? 700 : 500}">${fmtTick(v)}</text>`
+          );
+        });
+
+        parts.push(
+          `<line x1="${ml}" y1="${axisY}" x2="${ml + plotW}" y2="${axisY}" stroke="#3a495c" stroke-width="1.2" />`,
+          `<text x="${ml - 14}" y="${axisY + 19}" text-anchor="end" fill="#667588" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600">(mm)</text>`
+        );
+
+        // Zero Datum Line
+        if (xZero >= ml && xZero <= ml + plotW) {
+          parts.push(
+            `<line x1="${xZero.toFixed(1)}" y1="22" x2="${xZero.toFixed(1)}" y2="${axisY}" stroke="#e6edf3" stroke-width="1.8" opacity="0.9" />`,
+            `<text x="${xZero.toFixed(1)}" y="15" text-anchor="middle" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">0 DATUM</text>`
+          );
+        }
+
+        // Left track titles
+        parts.push(
+          `<text x="${ml - 14}" y="${wcTrackY + barH / 2 - 2}" text-anchor="end" fill="${wcInterferes ? "#f87171" : "#e6edf3"}" font-family="var(--font-sans)" font-size="12" font-weight="700">Worst-Case</text>`,
+          `<text x="${ml - 14}" y="${wcTrackY + barH / 2 + 12}" text-anchor="end" fill="#8090a3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">±${fmtNum(wcTol)}</text>`,
+          `<text x="${ml - 14}" y="${rssTrackY + barH / 2 - 2}" text-anchor="end" fill="${rssInterferes ? "#f87171" : "#e6edf3"}" font-family="var(--font-sans)" font-size="12" font-weight="700">RSS Stat.</text>`,
+          `<text x="${ml - 14}" y="${rssTrackY + barH / 2 + 12}" text-anchor="end" fill="#8090a3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">±${fmtNum(rssTol)}</text>`
+        );
+
+        // WC Bar
+        parts.push(
+          `<rect x="${wcDrawX.toFixed(1)}" y="${wcTrackY}" width="${wcDrawW.toFixed(1)}" height="${barH}" rx="4" fill="${wcFill}" stroke="${wcStroke}" stroke-width="1.2" />`,
+          wcNegW > 0
+            ? `<rect x="${xWcMin.toFixed(1)}" y="${wcTrackY}" width="${wcNegW.toFixed(1)}" height="${barH}" rx="4" fill="#ef4444" fill-opacity="0.92" stroke="#fecaca" stroke-width="1" />`
+            : "",
+          `<line x1="${xWcMin.toFixed(1)}" y1="${wcTrackY - 3}" x2="${xWcMin.toFixed(1)}" y2="${wcTrackY + barH + 3}" stroke="${wcStroke}" stroke-width="2" />`,
+          `<line x1="${xWcMax.toFixed(1)}" y1="${wcTrackY - 3}" x2="${xWcMax.toFixed(1)}" y2="${wcTrackY + barH + 3}" stroke="${wcStroke}" stroke-width="2" />`,
+          `<text x="${wcMinL.x.toFixed(1)}" y="${wcTrackY + barH / 2 + 4}" text-anchor="${wcMinL.anchor}" fill="${wcInterferes ? "#fca5a5" : "#fde68a"}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">${fmtSigned(wcMin)}</text>`,
+          `<text x="${wcMaxL.x.toFixed(1)}" y="${wcTrackY + barH / 2 + 4}" text-anchor="${wcMaxL.anchor}" fill="${wcInterferes ? "#e6edf3" : "#fde68a"}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">${fmtSigned(wcMax)}</text>`
+        );
+
+        // RSS Bar
+        parts.push(
+          `<rect x="${rssDrawX.toFixed(1)}" y="${rssTrackY}" width="${rssDrawW.toFixed(1)}" height="${barH}" rx="4" fill="${rssFill}" stroke="${rssStroke}" stroke-width="1.2" />`,
+          rssNegW > 0
+            ? `<rect x="${xRssMin.toFixed(1)}" y="${rssTrackY}" width="${rssNegW.toFixed(1)}" height="${barH}" rx="4" fill="#ef4444" fill-opacity="0.92" stroke="#fecaca" stroke-width="1" />`
+            : "",
+          `<line x1="${xRssMin.toFixed(1)}" y1="${rssTrackY - 3}" x2="${xRssMin.toFixed(1)}" y2="${rssTrackY + barH + 3}" stroke="${rssStroke}" stroke-width="2" />`,
+          `<line x1="${xRssMax.toFixed(1)}" y1="${rssTrackY - 3}" x2="${xRssMax.toFixed(1)}" y2="${rssTrackY + barH + 3}" stroke="${rssStroke}" stroke-width="2" />`,
+          `<text x="${rssMinL.x.toFixed(1)}" y="${rssTrackY + barH / 2 + 4}" text-anchor="${rssMinL.anchor}" fill="${rssInterferes ? "#fca5a5" : "#bae6fd"}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">${fmtSigned(rssMin)}</text>`,
+          `<text x="${rssMaxL.x.toFixed(1)}" y="${rssTrackY + barH / 2 + 4}" text-anchor="${rssMaxL.anchor}" fill="${rssInterferes ? "#e6edf3" : "#bae6fd"}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">${fmtSigned(rssMax)}</text>`
+        );
+
+        // Mean marker line + diamonds
+        const meanAnchor = xMean > W - mr - 75 ? "end" : xMean < ml + 75 ? "start" : "middle";
+        const meanShift = Math.abs(xMean - xZero) < 50 ? 14 : 0;
+        const markerLabel = isShifted ? `MEAN ${fmtSigned(mean)}` : `NOM ${fmtSigned(nom)}`;
+        parts.push(
+          isShifted
+            ? `<line x1="${xNom.toFixed(1)}" y1="26" x2="${xNom.toFixed(1)}" y2="${axisY}" stroke="#667588" stroke-width="1.2" stroke-dasharray="2,3" />`
+            : "",
+          `<line x1="${xMean.toFixed(1)}" y1="30" x2="${xMean.toFixed(1)}" y2="${axisY}" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4,3" />`,
+          `<polygon points="${xMean.toFixed(1)},${wcTrackY + barH / 2 - 5} ${(xMean + 5).toFixed(1)},${wcTrackY + barH / 2} ${xMean.toFixed(1)},${wcTrackY + barH / 2 + 5} ${(xMean - 5).toFixed(1)},${wcTrackY + barH / 2}" fill="#fbbf24" stroke="#0c1015" stroke-width="1.2" />`,
+          `<polygon points="${xMean.toFixed(1)},${rssTrackY + barH / 2 - 5} ${(xMean + 5).toFixed(1)},${rssTrackY + barH / 2} ${xMean.toFixed(1)},${rssTrackY + barH / 2 + 5} ${(xMean - 5).toFixed(1)},${rssTrackY + barH / 2}" fill="#fbbf24" stroke="#0c1015" stroke-width="1.2" />`,
+          `<text x="${xMean.toFixed(1)}" y="${meanShift ? 40 : 15}" text-anchor="${meanAnchor}" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700">${markerLabel}</text>`
+        );
+
+        rangeSvg.innerHTML = parts.join("");
+      }
+
+      // ---------- Render Pareto Sensitivity Card ----------
+      function renderParetoCard(rowItems, totals) {
+        const isWc = paretoMode === "wc";
+        paretoModeRssBtn.classList.toggle("active", !isWc);
+        paretoModeWcBtn.classList.toggle("active", isWc);
+        paretoInsight.classList.toggle("wc-mode", isWc);
+
+        if (rowItems.length === 0) {
+          paretoInsight.innerHTML = `Add components to view tolerance sensitivity and Pareto ranking.`;
+          paretoList.innerHTML = `<div class="pareto-empty">No components in stack-up.</div>`;
+          return;
+        }
+
+        const totalActive = isWc ? totals.wcTol : totals.rssSq;
+        if (totalActive <= EPS) {
+          paretoInsight.innerHTML = `All tolerances are currently <strong>±0.000 mm</strong> — enter non-zero tolerances to rank contribution.`;
+        }
+
+        const sorted = [...rowItems].sort((a, b) => {
+          const diff = isWc ? b.ev.wcPct - a.ev.wcPct : b.ev.rssPct - a.ev.rssPct;
+          if (Math.abs(diff) > EPS) return diff;
+          return (isWc ? b.ev.rssPct - a.ev.rssPct : b.ev.wcPct - a.ev.wcPct);
+        });
+
+        if (totalActive > EPS && sorted.length > 0) {
+          const top = sorted[0];
+          const topName = escapeHtml((top.row.name || "").trim() || `Part #${top.origIdx + 1}`);
+          const topPct = isWc ? top.ev.wcPct : top.ev.rssPct;
+          const metricDesc = isWc ? "Worst-Case stack-up" : "RSS variance";
+          paretoInsight.innerHTML =
+            `<span><strong>Top Driver:</strong> <strong>${topName}</strong> drives <span class="insight-pct">${topPct.toFixed(1)}%</span> of ${metricDesc} &mdash; tightening it yields the biggest stack-up improvement.</span>`;
+        }
+
+        paretoList.innerHTML = sorted.map((item, rank) => {
+          const { row, ev, origIdx } = item;
+          const primaryPct = isWc ? ev.wcPct : ev.rssPct;
+          const secondaryLbl = isWc ? `RSS ${ev.rssPct.toFixed(1)}%` : `WC ${ev.wcPct.toFixed(1)}%`;
+          const partName = escapeHtml((row.name || "").trim() || `Part #${origIdx + 1}`);
+          const isTop = rank === 0 && totalActive > EPS;
+          const clampedWidth = Math.max(0, Math.min(100, primaryPct));
+          return `
+            <div class="pareto-row${isTop ? " is-top" : ""}${isWc ? " wc-mode" : ""}">
+              <span class="pareto-rank">#${rank + 1}</span>
+              <div class="pareto-meta">
+                <div class="pareto-name-line">
+                  <span class="pareto-name" title="${partName}">${partName}</span>
+                  ${isTop ? `<span class="driver-badge show">Top Driver</span>` : ""}
+                </div>
+                <span class="pareto-sub">${escapeHtml(ev.machine.name)} &middot; <span class="mono">±${ev.halfBand.toFixed(3)} mm</span></span>
+              </div>
+              <div class="pareto-track" aria-label="${partName} ${primaryPct.toFixed(1)}%">
+                <div class="pareto-fill ${isWc ? "wc" : "rss"}" style="width:${clampedWidth.toFixed(1)}%"></div>
+              </div>
+              <div class="pareto-vals">
+                <span class="pareto-primary${isWc ? " wc" : ""}">${primaryPct.toFixed(1)}%</span>
+                <span class="pareto-secondary">${secondaryLbl}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // ---------- Live-Update Table % Contrib Cells (keeps input focus) ----------
+      function updateTableContribCells(rowItems) {
+        const tableRows = tbody.querySelectorAll("tr");
+        rowItems.forEach(({ row, ev }, idx) => {
+          const tr = tableRows[idx];
+          if (!tr) return;
+          const wcEl = tr.querySelector(".contrib-wc-val");
+          const rssEl = tr.querySelector(".contrib-rss-val");
+          const wcBar = tr.querySelector(".mini-bar-fill.wc");
+          const rssBar = tr.querySelector(".mini-bar-fill.rss");
+          const driverBadge = tr.querySelector(".driver-badge");
+
+          const wcText = `${Math.round(ev.wcPct)}%`;
+          const rssText = `${Math.round(ev.rssPct)}%`;
+          if (wcEl) {
+            wcEl.textContent = `WC ${wcText}`;
+            wcEl.title = `Worst-Case Contribution: ${ev.wcPct.toFixed(1)}%`;
+          }
+          if (rssEl) {
+            rssEl.textContent = `RSS ${rssText}`;
+            rssEl.title = `RSS Variance Contribution: ${ev.rssPct.toFixed(1)}%`;
+          }
+          if (wcBar) wcBar.style.width = `${Math.max(0, Math.min(100, ev.wcPct)).toFixed(1)}%`;
+          if (rssBar) rssBar.style.width = `${Math.max(0, Math.min(100, ev.rssPct)).toFixed(1)}%`;
+          if (driverBadge) driverBadge.classList.toggle("show", ev.isTopDriver);
+        });
+      }
+
+      // ---------- Recalculate Summary & DFM Roll-Up ----------
+      function recalculate() {
+        let nomTotal = 0;
+        let meanTotal = 0;
+        let dfmWarnCount = 0;
+
+        const evals = rows.map((row) => evaluateRow(row));
+        const totals = computeRowContributions(evals);
+        const rowItems = rows.map((row, origIdx) => ({ row, ev: evals[origIdx], origIdx }));
+
+        rowItems.forEach(({ row, ev }) => {
+          nomTotal += row.dir * ev.nom;
+          meanTotal += ev.midpoint;
+          if (ev.isTooTight) dfmWarnCount++;
+        });
+
+        const wcTol = totals.wcTol;
+        const rssTol = totals.rssTol;
+        const wcMin = meanTotal - wcTol;
+        const wcMax = meanTotal + wcTol;
+        const rssMin = meanTotal - rssTol;
+        const rssMax = meanTotal + rssTol;
+        const isShifted = Math.abs(meanTotal - nomTotal) > 1e-6;
+
+        outNominal.textContent = fmtSigned(nomTotal);
+        outMean.textContent = `${fmtSigned(meanTotal)} mm`;
+        outCount.textContent = String(rows.length);
+        tagNominal.textContent = isShifted ? "Asym Shift" : "Centered";
+
+        outWcTol.textContent = fmtNum(wcTol);
+        outWcMin.textContent = `${fmtSigned(wcMin)} mm`;
+        outWcMax.textContent = `${fmtSigned(wcMax)} mm`;
+        outRssTol.textContent = fmtNum(rssTol);
+        outRssMin.textContent = `${fmtSigned(rssMin)} mm`;
+        outRssMax.textContent = `${fmtSigned(rssMax)} mm`;
+
+        const redPct = wcTol > EPS ? ((wcTol - rssTol) / wcTol) * 100 : 0;
+        rssReductionText.textContent = `RSS Reduction: ${redPct.toFixed(1)}%`;
+
+        const wcInterferes = wcMin < -EPS;
+        const rssInterferes = rssMin < -EPS;
+        const lineToLine = !wcInterferes && Math.abs(wcMin) <= EPS && rows.length > 0;
+
+        cardWc.classList.toggle("is-interference", wcInterferes);
+        cardRss.classList.toggle("is-interference", rssInterferes);
+        outWcMin.classList.toggle("neg", wcInterferes);
+        outWcMax.classList.toggle("neg", wcMax < -EPS);
+        outRssMin.classList.toggle("neg", rssInterferes);
+        outRssMax.classList.toggle("neg", rssMax < -EPS);
+
+        tagWc.textContent = wcInterferes ? "Interference" : "Arithmetic";
+        tagRss.textContent = rssInterferes ? "Interference" : "Root-Sum-Sq";
+
+        if (wcInterferes && rssInterferes) {
+          overallStatus.className = "status-badge interference";
+          overallStatus.textContent = "Interference";
+          interferenceBanner.classList.add("show");
+          interferenceMsg.textContent =
+            `Interference Warning: minimum gap falls below zero under both Worst-Case (${fmtSigned(wcMin)} mm) and RSS (${fmtSigned(rssMin)} mm).`;
+        } else if (wcInterferes) {
+          overallStatus.className = "status-badge interference";
+          overallStatus.textContent = "WC Interference";
+          interferenceBanner.classList.add("show");
+          interferenceMsg.textContent =
+            `Interference Warning: Worst-Case minimum (${fmtSigned(wcMin)} mm) goes below zero. RSS remains positive (${fmtSigned(rssMin)} mm) — tighten limits or adjust nominal gap.`;
+        } else if (lineToLine) {
+          overallStatus.className = "status-badge warning";
+          overallStatus.textContent = "Line-to-Line";
+          interferenceBanner.classList.remove("show");
+        } else {
+          overallStatus.className = "status-badge clearance";
+          overallStatus.textContent = "Clearance";
+          interferenceBanner.classList.remove("show");
+        }
+
+        // DFM summary badge & banner
+        if (dfmWarnCount > 0) {
+          dfmSummaryBadge.className = "status-badge warning";
+          dfmSummaryBadge.textContent = `${dfmWarnCount} DFM Warning${dfmWarnCount === 1 ? "" : "s"}`;
+          dfmBanner.classList.add("show");
+          dfmBannerMsg.textContent =
+            `${dfmWarnCount} feature${dfmWarnCount === 1 ? " has a" : "s have"} custom tolerance tighter than the selected machine's typical lower bound. Review highlighted amber rows or switch to a suggested process.`;
+        } else {
+          dfmSummaryBadge.className = "status-badge clearance";
+          dfmSummaryBadge.textContent = "DFM OK";
+          dfmBanner.classList.remove("show");
+        }
+
+        updateTableContribCells(rowItems);
+        renderParetoCard(rowItems, totals);
+        renderSvgChart(nomTotal, meanTotal, wcTol, rssTol);
+      }
+
+      paretoModeRssBtn.addEventListener("click", () => {
+        if (paretoMode === "rss") return;
+        paretoMode = "rss";
+        recalculate();
+      });
+
+      paretoModeWcBtn.addEventListener("click", () => {
+        if (paretoMode === "wc") return;
+        paretoMode = "wc";
+        recalculate();
+      });
+
+      paretoCollapseBtn.addEventListener("click", () => {
+        const collapsed = paretoBody.classList.toggle("collapsed");
+        paretoCollapseBtn.setAttribute("aria-expanded", String(!collapsed));
+      });
+
+      // ---------- Render Table Row DFM Cell (live update helper) ----------
+      function updateRowDfmUI(tr, row, ev, tolInputs) {
+        tr.classList.toggle("row-dfm-warn", ev.isTooTight);
+
+        if (tolInputs) {
+          tolInputs.forEach((inp) => inp.classList.toggle("warn-ring", ev.isTooTight));
+        }
+
+        const dfmWrap = tr.querySelector(".dfm-cell");
+        if (!dfmWrap) return;
+        dfmWrap.innerHTML = "";
+
+        const badge = document.createElement("span");
+        if (row.tolMode === "auto") {
+          badge.className = "dfm-badge auto";
+          badge.textContent = "Auto Default";
+          badge.title = `Using ${ev.machine.name} typical tolerance (±${ev.machine.typical.toFixed(3)} mm).`;
+        } else if (ev.isoNa) {
+          badge.className = "dfm-badge na";
+          badge.textContent = "ISO N/A";
+          badge.title = ev.warningText;
+        } else if (ev.isTooTight) {
+          badge.className = "dfm-badge warn";
+          badge.textContent = "⚠ Tight for Process";
+          badge.title = ev.warningText;
+        } else {
+          badge.className = "dfm-badge ok";
+          badge.textContent = "✓ Within Spec";
+          badge.title = `±${ev.halfBand.toFixed(3)} mm is achievable for ${ev.machine.name} (floor ±${ev.machine.minTol.toFixed(3)} mm).`;
+        }
+        dfmWrap.appendChild(badge);
+
+        // Inline suggestion box right in the row when tight
+        const existingNote = tr.querySelector(".dfm-note");
+        if (existingNote) existingNote.remove();
+
+        if (ev.isTooTight) {
+          const note = document.createElement("div");
+          note.className = "dfm-note";
+          const msg = document.createElement("span");
+          msg.textContent = ev.beyondAll
+            ? `Tighter than typical limits (< ±${MACHINE_MAP.wire_edm.minTol.toFixed(3)} mm).`
+            : `Floor: ±${ev.machine.minTol.toFixed(3)} mm. Try:`;
+          note.appendChild(msg);
+
+          if (ev.alts.length > 0) {
+            const altRow = document.createElement("div");
+            altRow.className = "dfm-alt-row";
+            ev.alts.forEach((alt) => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "alt-chip";
+              chip.textContent = alt.name;
+              chip.title = `Switch to ${alt.name} (${fmtRange(alt)})`;
+              chip.addEventListener("click", () => {
+                row.machineId = alt.id;
+                saveRows();
+                renderRows();
+                recalculate();
+                showToast(`Switched to ${alt.name}`);
+              });
+              altRow.appendChild(chip);
+            });
+            note.appendChild(altRow);
+          }
+          dfmWrap.appendChild(note);
+        }
+      }
+
+      // ---------- Render Stack-Up Table ----------
+      function renderRows() {
+        tbody.innerHTML = "";
+        emptyState.style.display = rows.length === 0 ? "block" : "none";
+
+        rows.forEach((row, idx) => {
+          const ev = evaluateRow(row);
+          const tr = document.createElement("tr");
+          if (ev.isTooTight) tr.classList.add("row-dfm-warn");
+
+          // # Index
+          const tdIdx = document.createElement("td");
+          tdIdx.className = "row-idx";
+          tdIdx.textContent = String(idx + 1);
+
+          // Part Name
+          const tdName = document.createElement("td");
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "cell-input";
+          nameInput.value = row.name;
+          nameInput.placeholder = "Part / feature name";
+          nameInput.setAttribute("aria-label", `Part name row ${idx + 1}`);
+          nameInput.addEventListener("input", (e) => {
+            row.name = e.target.value;
+            saveRows();
+            recalculate();
+          });
+          tdName.appendChild(nameInput);
+
+          // Direction (+/-)
+          const tdDir = document.createElement("td");
+          tdDir.style.textAlign = "center";
+          const dirBtn = document.createElement("button");
+          dirBtn.type = "button";
+          dirBtn.className = `dir-btn ${row.dir === 1 ? "plus" : "minus"}`;
+          dirBtn.textContent = row.dir === 1 ? "+" : "−";
+          dirBtn.title = row.dir === 1 ? "Adds to stack-up (click to flip)" : "Subtracts from stack-up (click to flip)";
+          dirBtn.setAttribute("aria-label", `Toggle direction row ${idx + 1}`);
+          dirBtn.addEventListener("click", () => {
+            row.dir = row.dir === 1 ? -1 : 1;
+            dirBtn.className = `dir-btn ${row.dir === 1 ? "plus" : "minus"}`;
+            dirBtn.textContent = row.dir === 1 ? "+" : "−";
+            dirBtn.title = row.dir === 1 ? "Adds to stack-up (click to flip)" : "Subtracts from stack-up (click to flip)";
+            saveRows();
+            recalculate();
+          });
+          tdDir.appendChild(dirBtn);
+
+          // Nominal (mm)
+          const tdNom = document.createElement("td");
+          const nomInput = document.createElement("input");
+          nomInput.type = "number";
+          nomInput.step = "0.01";
+          nomInput.className = "cell-input num";
+          nomInput.value = Number.isFinite(row.nominal) ? row.nominal.toFixed(2) : "0.00";
+          nomInput.setAttribute("aria-label", `Nominal mm row ${idx + 1}`);
+          nomInput.addEventListener("input", (e) => {
+            const p = parseFloat(e.target.value);
+            row.nominal = Number.isFinite(p) ? p : 0;
+            saveRows();
+            if (row.tolMode === "iso") {
+              const updatedEv = evaluateRow(row);
+              const valBox = tr.querySelector(".iso-val-box");
+              const subHint = tr.querySelector(".tol-sub-hint");
+              if (valBox) {
+                valBox.textContent = updatedEv.isoNa ? "N/A" : `±${updatedEv.isoInfo.value.toFixed(3)}`;
+                valBox.classList.toggle("is-na", updatedEv.isoNa);
+                valBox.classList.toggle("warn-ring", updatedEv.isTooTight);
+                valBox.title = updatedEv.isoNa
+                  ? updatedEv.isoInfo.reason
+                  : `ISO 2768-${updatedEv.isoInfo.cls} (${updatedEv.isoInfo.band.label} mm)`;
+              }
+              if (subHint) {
+                subHint.textContent = updatedEv.isoNa
+                  ? (updatedEv.isoInfo.band ? `N/A for class ${updatedEv.isoInfo.cls}` : "Range 0.5–4000 mm")
+                  : `Band ${updatedEv.isoInfo.band.label} mm`;
+              }
+              updateRowDfmUI(tr, row, updatedEv, valBox ? [valBox] : []);
+            }
+            recalculate();
+          });
+          tdNom.appendChild(nomInput);
+
+          // Machine / Process + Capability Range + Apply Typical
+          const tdProc = document.createElement("td");
+          const procWrap = document.createElement("div");
+          procWrap.className = "proc-cell";
+
+          const procSelect = document.createElement("select");
+          procSelect.className = "cell-select";
+          procSelect.setAttribute("aria-label", `Machine or process row ${idx + 1}`);
+          procSelect.innerHTML = buildMachineOptionsHTML(row.machineId);
+
+          const capStrip = document.createElement("div");
+          capStrip.className = "cap-strip";
+          const capRange = document.createElement("span");
+          capRange.className = "cap-range";
+          capRange.textContent = `Typ: ${fmtRange(ev.machine)}`;
+          capRange.title = ev.machine.note;
+
+          const applyBtn = document.createElement("button");
+          applyBtn.type = "button";
+          applyBtn.className = "btn btn-xs btn-primary";
+          applyBtn.textContent = "Apply Typical";
+          applyBtn.title = `Set tolerance to ±${ev.machine.typical.toFixed(3)} mm (${ev.machine.name} typical)`;
+          applyBtn.addEventListener("click", () => {
+            const m = getMachine(row.machineId);
+            row.tolSym = m.typical;
+            row.tolPlus = m.typical;
+            row.tolMinus = m.typical;
+            if (row.tolMode === "auto") {
+              // Keep in auto or confirm default applied
+              showToast(`${m.name} typical (±${m.typical.toFixed(3)} mm) active`);
+            } else {
+              showToast(`Applied ±${m.typical.toFixed(3)} mm (${m.name})`);
+            }
+            saveRows();
+            renderRows();
+            recalculate();
+          });
+
+          procSelect.addEventListener("change", (e) => {
+            row.machineId = e.target.value;
+            const m = getMachine(row.machineId);
+            capRange.textContent = `Typ: ${fmtRange(m)}`;
+            capRange.title = m.note;
+            applyBtn.title = `Set tolerance to ±${m.typical.toFixed(3)} mm (${m.name} typical)`;
+            saveRows();
+            renderRows();
+            recalculate();
+          });
+
+          capStrip.append(capRange, applyBtn);
+          procWrap.append(procSelect, capStrip);
+          tdProc.appendChild(procWrap);
+
+          // Tolerance Mode
+          const tdMode = document.createElement("td");
+          const modeSelect = document.createElement("select");
+          modeSelect.className = "cell-select";
+          modeSelect.setAttribute("aria-label", `Tolerance mode row ${idx + 1}`);
+          modeSelect.innerHTML = `
+            <option value="auto"${row.tolMode === "auto" ? " selected" : ""}>Auto Default</option>
+            <option value="iso"${row.tolMode === "iso" ? " selected" : ""}>ISO 2768</option>
+            <option value="sym"${row.tolMode === "sym" ? " selected" : ""}>Custom &plusmn;</option>
+            <option value="asym"${row.tolMode === "asym" ? " selected" : ""}>Asym +/&minus;</option>
+          `;
+          modeSelect.addEventListener("change", (e) => {
+            const prevEv = evaluateRow(row);
+            const nextMode = e.target.value;
+            if (nextMode === "iso") {
+              row.isoClass = validIsoClass(row.isoClass);
+            } else if (nextMode === "sym" && (row.tolMode === "auto" || row.tolMode === "iso")) {
+              row.tolSym = prevEv.isoNa ? prevEv.machine.typical : prevEv.halfBand;
+            } else if (nextMode === "asym" && row.tolMode !== "asym") {
+              const seed = (row.tolMode === "auto" || row.tolMode === "iso")
+                ? (prevEv.isoNa ? prevEv.machine.typical : prevEv.halfBand)
+                : row.tolSym;
+              row.tolPlus = seed;
+              row.tolMinus = seed;
+            }
+            row.tolMode = nextMode;
+            saveRows();
+            renderRows();
+            recalculate();
+          });
+          tdMode.appendChild(modeSelect);
+
+          // Tolerance Input(s)
+          const tdTol = document.createElement("td");
+          const tolInputs = [];
+
+          if (row.tolMode === "auto") {
+            const box = document.createElement("div");
+            box.className = "tol-auto-box";
+            box.innerHTML = `<span class="tol-auto-tag">Proc</span><span>±${ev.machine.typical.toFixed(3)}</span>`;
+            box.title = "Auto-filled from selected machine typical tolerance. Switch Tol Mode to customize.";
+            tdTol.appendChild(box);
+          } else if (row.tolMode === "iso") {
+            const wrap = document.createElement("div");
+            wrap.className = "tol-iso-wrap";
+            const clsSel = document.createElement("select");
+            clsSel.className = "iso-class-select";
+            clsSel.setAttribute("aria-label", `ISO 2768-1 class row ${idx + 1}`);
+            clsSel.innerHTML = ISO_2768_CLASSES
+              .map((c) => `<option value="${c}"${c === validIsoClass(row.isoClass) ? " selected" : ""}>${c}</option>`)
+              .join("");
+            const valBox = document.createElement("div");
+            valBox.className = `iso-val-box${ev.isoNa ? " is-na" : ""}${ev.isTooTight ? " warn-ring" : ""}`;
+            valBox.textContent = ev.isoNa ? "N/A" : `±${ev.isoInfo.value.toFixed(3)}`;
+            valBox.title = ev.isoNa
+              ? ev.isoInfo.reason
+              : `ISO 2768-${ev.isoInfo.cls} (${ev.isoInfo.band.label} mm)`;
+            tolInputs.push(valBox);
+
+            const subHint = document.createElement("div");
+            subHint.className = "tol-sub-hint";
+            subHint.textContent = ev.isoNa
+              ? (ev.isoInfo.band ? `N/A for class ${ev.isoInfo.cls}` : "Range 0.5–4000 mm")
+              : `Band ${ev.isoInfo.band.label} mm`;
+
+            clsSel.addEventListener("change", (e) => {
+              row.isoClass = validIsoClass(e.target.value);
+              saveRows();
+              const updatedEv = evaluateRow(row);
+              valBox.textContent = updatedEv.isoNa ? "N/A" : `±${updatedEv.isoInfo.value.toFixed(3)}`;
+              valBox.classList.toggle("is-na", updatedEv.isoNa);
+              valBox.classList.toggle("warn-ring", updatedEv.isTooTight);
+              valBox.title = updatedEv.isoNa
+                ? updatedEv.isoInfo.reason
+                : `ISO 2768-${updatedEv.isoInfo.cls} (${updatedEv.isoInfo.band.label} mm)`;
+              subHint.textContent = updatedEv.isoNa
+                ? (updatedEv.isoInfo.band ? `N/A for class ${updatedEv.isoInfo.cls}` : "Range 0.5–4000 mm")
+                : `Band ${updatedEv.isoInfo.band.label} mm`;
+              updateRowDfmUI(tr, row, updatedEv, tolInputs);
+              recalculate();
+            });
+
+            wrap.append(clsSel, valBox);
+            tdTol.append(wrap, subHint);
+          } else if (row.tolMode === "sym") {
+            const wrap = document.createElement("div");
+            wrap.className = "tol-sym-wrap";
+            const pre = document.createElement("span");
+            pre.className = "tol-prefix";
+            pre.textContent = "±";
+            const inp = document.createElement("input");
+            inp.type = "number";
+            inp.min = "0";
+            inp.step = "0.005";
+            inp.className = `cell-input num${ev.isTooTight ? " warn-ring" : ""}`;
+            inp.value = row.tolSym.toFixed(3);
+            inp.setAttribute("aria-label", `Custom symmetric tolerance row ${idx + 1}`);
+            tolInputs.push(inp);
+            inp.addEventListener("input", (e) => {
+              const p = parseFloat(e.target.value);
+              row.tolSym = Number.isFinite(p) ? Math.abs(p) : 0;
+              saveRows();
+              const updatedEv = evaluateRow(row);
+              updateRowDfmUI(tr, row, updatedEv, tolInputs);
+              recalculate();
+            });
+            wrap.append(pre, inp);
+            tdTol.appendChild(wrap);
+          } else {
+            const grid = document.createElement("div");
+            grid.className = "tol-asym-wrap";
+
+            const plusPair = document.createElement("div");
+            plusPair.className = "tol-asym-pair";
+            const plusLbl = document.createElement("span");
+            plusLbl.className = "tol-prefix plus";
+            plusLbl.textContent = "+";
+            const plusInp = document.createElement("input");
+            plusInp.type = "number";
+            plusInp.min = "0";
+            plusInp.step = "0.005";
+            plusInp.className = `cell-input num${ev.isTooTight ? " warn-ring" : ""}`;
+            plusInp.value = row.tolPlus.toFixed(3);
+            plusInp.setAttribute("aria-label", `Upper plus tolerance row ${idx + 1}`);
+            plusPair.append(plusLbl, plusInp);
+
+            const minusPair = document.createElement("div");
+            minusPair.className = "tol-asym-pair";
+            const minusLbl = document.createElement("span");
+            minusLbl.className = "tol-prefix minus";
+            minusLbl.textContent = "−";
+            const minusInp = document.createElement("input");
+            minusInp.type = "number";
+            minusInp.min = "0";
+            minusInp.step = "0.005";
+            minusInp.className = `cell-input num${ev.isTooTight ? " warn-ring" : ""}`;
+            minusInp.value = row.tolMinus.toFixed(3);
+            minusInp.setAttribute("aria-label", `Lower minus tolerance row ${idx + 1}`);
+            minusPair.append(minusLbl, minusInp);
+
+            tolInputs.push(plusInp, minusInp);
+
+            const subHint = document.createElement("div");
+            subHint.className = "tol-sub-hint";
+            subHint.textContent = `Band ±${ev.halfBand.toFixed(3)} mm`;
+
+            const onAsymChange = () => {
+              const pu = parseFloat(plusInp.value);
+              const pl = parseFloat(minusInp.value);
+              row.tolPlus = Number.isFinite(pu) ? Math.abs(pu) : 0;
+              row.tolMinus = Number.isFinite(pl) ? Math.abs(pl) : 0;
+              saveRows();
+              const updatedEv = evaluateRow(row);
+              subHint.textContent = `Band ±${updatedEv.halfBand.toFixed(3)} mm`;
+              updateRowDfmUI(tr, row, updatedEv, tolInputs);
+              recalculate();
+            };
+
+            plusInp.addEventListener("input", onAsymChange);
+            minusInp.addEventListener("input", onAsymChange);
+
+            grid.append(plusPair, minusPair);
+            tdTol.append(grid, subHint);
+          }
+
+          // % Contrib Cell (WC % & RSS % mini bars + Top Driver badge)
+          const tdContrib = document.createElement("td");
+          const contribCell = document.createElement("div");
+          contribCell.className = "contrib-cell";
+          contribCell.innerHTML = `
+            <div class="contrib-line">
+              <span class="contrib-wc-val">WC 0%</span>
+              <span class="contrib-sep">&middot;</span>
+              <span class="contrib-rss-val">RSS 0%</span>
+            </div>
+            <div class="mini-bars" aria-hidden="true">
+              <div class="mini-bar-track"><div class="mini-bar-fill wc"></div></div>
+              <div class="mini-bar-track"><div class="mini-bar-fill rss"></div></div>
+            </div>
+            <span class="driver-badge" title="Largest contributor to assembly RSS variance">Top Driver</span>
+          `;
+          tdContrib.appendChild(contribCell);
+
+          // DFM Status Cell
+          const tdDfm = document.createElement("td");
+          const dfmCell = document.createElement("div");
+          dfmCell.className = "dfm-cell";
+          tdDfm.appendChild(dfmCell);
+
+          // Delete Button
+          const tdDel = document.createElement("td");
+          tdDel.style.textAlign = "center";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "remove-btn";
+          delBtn.innerHTML = "&times;";
+          delBtn.title = "Remove row";
+          delBtn.setAttribute("aria-label", `Remove row ${idx + 1}`);
+          delBtn.addEventListener("click", () => {
+            rows = rows.filter((r) => r.id !== row.id);
+            saveRows();
+            renderRows();
+            recalculate();
+          });
+          tdDel.appendChild(delBtn);
+
+          tr.append(tdIdx, tdName, tdDir, tdNom, tdProc, tdMode, tdTol, tdContrib, tdDfm, tdDel);
+          updateRowDfmUI(tr, row, ev, tolInputs);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ---------- Render Collapsible Reference Tables (Machines + ISO 2768-1) ----------
+      const refTabMachines = document.getElementById("ref-tab-machines");
+      const refTabIso = document.getElementById("ref-tab-iso");
+      const refSubMachines = document.getElementById("ref-sub-machines");
+      const refSubIso = document.getElementById("ref-sub-iso");
+      const refPanelHint = document.getElementById("ref-panel-hint");
+      const isoRefTbody = document.getElementById("iso-ref-tbody");
+      const isoPresetClass = document.getElementById("iso-preset-class");
+      const applyIsoAllBtn = document.getElementById("apply-iso-all-btn");
+
+      function switchRefTab(tab) {
+        const isIso = tab === "iso";
+        refTabMachines.classList.toggle("active", !isIso);
+        refTabIso.classList.toggle("active", isIso);
+        refTabMachines.setAttribute("aria-selected", String(!isIso));
+        refTabIso.setAttribute("aria-selected", String(isIso));
+        refSubMachines.classList.toggle("active", !isIso);
+        refSubIso.classList.toggle("active", isIso);
+        refPanelHint.textContent = isIso
+          ? "Standard bilateral linear tolerances (mm)"
+          : "Reflects your custom machines & saved overrides";
+      }
+
+      refTabMachines.addEventListener("click", () => switchRefTab("machines"));
+      refTabIso.addEventListener("click", () => switchRefTab("iso"));
+
+      function renderIsoReferenceTable() {
+        const fmtIsoCell = (v) => v === null
+          ? `<td class="mono iso-na-cell">N/A</td>`
+          : `<td class="mono" style="color:var(--blue-bright)">±${v.toFixed(2)}</td>`;
+        isoRefTbody.innerHTML = ISO_2768_TABLE.map((b) => `
+          <tr>
+            <td class="mono" style="font-weight:600; color:var(--text-primary)">${escapeHtml(b.label)} mm</td>
+            ${fmtIsoCell(b.f)}
+            ${fmtIsoCell(b.m)}
+            ${fmtIsoCell(b.c)}
+            ${fmtIsoCell(b.v)}
+          </tr>
+        `).join("");
+      }
+
+      applyIsoAllBtn.addEventListener("click", () => {
+        if (rows.length === 0) {
+          showToast("Add a row first before applying ISO 2768");
+          return;
+        }
+        const cls = validIsoClass(isoPresetClass.value);
+        rows.forEach((r) => {
+          r.tolMode = "iso";
+          r.isoClass = cls;
+        });
+        saveRows();
+        renderRows();
+        recalculate();
+        showToast(`Applied ISO 2768-${cls} to ${rows.length} row${rows.length === 1 ? "" : "s"}`);
+      });
+
+      function renderReferenceTable() {
+        capTbody.innerHTML = MACHINES.map((m) => {
+          const badge = m.isCustom
+            ? `<span class="custom-badge">My Shop</span>`
+            : m.isCustomized
+              ? `<span class="custom-badge override">Custom Default</span>`
+              : "";
+          return `
+            <tr>
+              <td><span class="cat-pill">${escapeHtml(m.category)}</span></td>
+              <td style="font-weight:600; color:var(--text-primary)">${escapeHtml(m.name)}${badge}</td>
+              <td class="mono" style="color:var(--text-secondary)">${fmtRange(m)}</td>
+              <td class="mono" style="color:var(--blue-bright)">±${m.typical.toFixed(3)} mm</td>
+              <td style="color:var(--text-muted)">${escapeHtml(m.note || "—")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // ---------- View Switching & My Machines Manager ----------
+      const viewTabStack = document.getElementById("view-tab-stack");
+      const viewTabMachines = document.getElementById("view-tab-machines");
+      const viewStack = document.getElementById("view-stack");
+      const viewMachines = document.getElementById("view-machines");
+      const stackHeaderActions = document.getElementById("stack-header-actions");
+      const myMachinesBadge = document.getElementById("my-machines-badge");
+      const gotoMachinesBtn = document.getElementById("goto-machines-btn");
+
+      const machineForm = document.getElementById("machine-form");
+      const machFormTitle = document.getElementById("mach-form-title");
+      const machEditingBanner = document.getElementById("mach-editing-banner");
+      const machEditingText = document.getElementById("mach-editing-text");
+      const machCancelEditBtn = document.getElementById("mach-cancel-edit-btn");
+      const mfName = document.getElementById("mf-name");
+      const mfCat = document.getElementById("mf-cat");
+      const mfMin = document.getElementById("mf-min");
+      const mfMax = document.getElementById("mf-max");
+      const mfTyp = document.getElementById("mf-typ");
+      const mfNote = document.getElementById("mf-note");
+      const mfClearBtn = document.getElementById("mf-clear-btn");
+      const mfSubmitBtn = document.getElementById("mf-submit-btn");
+      const mfError = document.getElementById("mf-error");
+
+      const customMachinesTbody = document.getElementById("custom-machines-tbody");
+      const customMachinesEmpty = document.getElementById("custom-machines-empty");
+      const customCountLabel = document.getElementById("custom-count-label");
+      const builtinMachinesTbody = document.getElementById("builtin-machines-tbody");
+      const restoreAllBuiltinBtn = document.getElementById("restore-all-builtin-btn");
+
+      let editingTarget = null; // { kind: "custom"|"builtin", id: string } | null
+      let armedDeleteMachId = null;
+      let armedDeleteMachTimer = null;
+
+      function switchView(mode) {
+        const isMachines = mode === "machines";
+        viewTabStack.setAttribute("aria-selected", String(!isMachines));
+        viewTabMachines.setAttribute("aria-selected", String(isMachines));
+        viewStack.classList.toggle("active", !isMachines);
+        viewMachines.classList.toggle("active", isMachines);
+        stackHeaderActions.style.visibility = isMachines ? "hidden" : "visible";
+        if (isMachines) {
+          renderMachineManager();
+        }
+      }
+
+      viewTabStack.addEventListener("click", () => switchView("stack"));
+      viewTabMachines.addEventListener("click", () => switchView("machines"));
+      gotoMachinesBtn.addEventListener("click", () => switchView("machines"));
+
+      function updateMachinesBadge() {
+        const overrideCount = Object.keys(machineOverrides).length;
+        const totalModified = customMachines.length + overrideCount;
+        myMachinesBadge.textContent = String(totalModified);
+        customCountLabel.textContent = `${customMachines.length} custom machine${customMachines.length === 1 ? "" : "s"} saved` +
+          (overrideCount > 0 ? ` · ${overrideCount} built-in customized` : "");
+        restoreAllBuiltinBtn.style.display = overrideCount > 0 ? "inline-flex" : "none";
+      }
+
+      function showFormError(msg) {
+        if (!msg) {
+          mfError.textContent = "";
+          mfError.classList.remove("show");
+          return;
+        }
+        mfError.textContent = msg;
+        mfError.classList.add("show");
+      }
+
+      function resetMachineForm() {
+        editingTarget = null;
+        machFormTitle.textContent = "Add Your Shop Machine";
+        machEditingBanner.classList.remove("show");
+        mfName.disabled = false;
+        mfCat.disabled = false;
+        mfName.value = "";
+        mfCat.value = "Custom";
+        mfMin.value = "";
+        mfMax.value = "";
+        mfTyp.value = "";
+        mfNote.value = "";
+        mfSubmitBtn.textContent = "+ Save Machine";
+        showFormError("");
+      }
+
+      function startEditMachine(kind, id) {
+        const m = getMachine(id);
+        if (!m) return;
+        editingTarget = { kind, id };
+        showFormError("");
+        mfName.value = m.name;
+        mfCat.value = m.category;
+        mfMin.value = m.minTol.toFixed(3);
+        mfMax.value = m.maxTol.toFixed(3);
+        mfTyp.value = m.typical.toFixed(3);
+        mfNote.value = m.note || "";
+
+        if (kind === "builtin") {
+          machFormTitle.textContent = `Customize Default: ${m.name}`;
+          machEditingText.textContent = `Editing saved shop default for built-in "${m.name}"`;
+          mfName.disabled = true;
+          mfCat.disabled = true;
+          mfSubmitBtn.textContent = "Save Shop Default";
+        } else {
+          machFormTitle.textContent = `Edit Machine: ${m.name}`;
+          machEditingText.textContent = `Editing custom machine "${m.name}"`;
+          mfName.disabled = false;
+          mfCat.disabled = false;
+          mfSubmitBtn.textContent = "Save Changes";
+        }
+        machEditingBanner.classList.add("show");
+        viewMachines.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => (kind === "builtin" ? mfMin : mfName).focus(), 40);
+      }
+
+      function syncAllViewsAfterMachineChange() {
+        rebuildMachineCatalog();
+        saveMachines();
+        updateMachinesBadge();
+        renderReferenceTable();
+        renderRows();
+        recalculate();
+        renderMachineManager();
+      }
+
+      function renderMachineManager() {
+        updateMachinesBadge();
+
+        // Custom shop machines
+        customMachinesTbody.innerHTML = "";
+        customMachinesEmpty.style.display = customMachines.length === 0 ? "block" : "none";
+
+        customMachines.forEach((m) => {
+          const tr = document.createElement("tr");
+          const isArmed = armedDeleteMachId === m.id;
+          tr.innerHTML = `
+            <td><span class="cat-pill">${escapeHtml(m.category)}</span></td>
+            <td style="font-weight:600; color:var(--text-primary)">${escapeHtml(m.name)}<span class="custom-badge">My Shop</span></td>
+            <td class="mono" style="color:var(--text-secondary)">${fmtRange(m)}</td>
+            <td class="mono" style="color:var(--blue-bright)">±${m.typical.toFixed(3)} mm</td>
+            <td style="color:var(--text-muted)">${escapeHtml(m.note || "—")}</td>
+            <td style="text-align:right">
+              <div class="row-actions-inline">
+                <button type="button" class="btn btn-xs" data-act="edit">Edit</button>
+                <button type="button" class="btn btn-xs btn-ghost" data-act="dup">Duplicate</button>
+                <button type="button" class="btn btn-xs ${isArmed ? "btn-danger" : "btn-ghost"}" data-act="del">${isArmed ? "Confirm?" : "Delete"}</button>
+              </div>
+            </td>
+          `;
+          tr.querySelector('[data-act="edit"]').addEventListener("click", () => startEditMachine("custom", m.id));
+          tr.querySelector('[data-act="dup"]').addEventListener("click", () => {
+            const copy = {
+              id: `custom_${Date.now().toString(36)}_${customMachSeq++}`,
+              name: `${m.name} (Copy)`,
+              category: m.category,
+              minTol: m.minTol,
+              maxTol: m.maxTol,
+              typical: m.typical,
+              note: m.note
+            };
+            customMachines.push(copy);
+            syncAllViewsAfterMachineChange();
+            showToast(`Duplicated "${m.name}"`);
+          });
+          tr.querySelector('[data-act="del"]').addEventListener("click", () => {
+            if (armedDeleteMachId !== m.id) {
+              armedDeleteMachId = m.id;
+              clearTimeout(armedDeleteMachTimer);
+              renderMachineManager();
+              armedDeleteMachTimer = setTimeout(() => {
+                armedDeleteMachId = null;
+                if (viewMachines.classList.contains("active")) {
+                  renderMachineManager();
+                }
+              }, 2800);
+              return;
+            }
+            clearTimeout(armedDeleteMachTimer);
+            armedDeleteMachId = null;
+            const deletedName = m.name;
+            customMachines = customMachines.filter((item) => item.id !== m.id);
+            let reassigned = 0;
+            rows.forEach((r) => {
+              if (r.machineId === m.id) {
+                r.machineId = "cnc_mill";
+                reassigned++;
+              }
+            });
+            if (reassigned > 0) saveRows();
+            if (editingTarget && editingTarget.kind === "custom" && editingTarget.id === m.id) {
+              resetMachineForm();
+            }
+            syncAllViewsAfterMachineChange();
+            showToast(
+              reassigned > 0
+                ? `Deleted "${deletedName}" (${reassigned} row${reassigned === 1 ? "" : "s"} moved to CNC Mill)`
+                : `Deleted "${deletedName}"`
+            );
+          });
+          customMachinesTbody.appendChild(tr);
+        });
+
+        // Built-in machines (with saved override visibility)
+        builtinMachinesTbody.innerHTML = "";
+        MACHINES.filter((m) => !m.isCustom).forEach((m) => {
+          const tr = document.createElement("tr");
+          const badge = m.isCustomized ? `<span class="custom-badge override">Customized</span>` : "";
+          tr.innerHTML = `
+            <td><span class="cat-pill">${escapeHtml(m.category)}</span></td>
+            <td style="font-weight:600; color:var(--text-primary)">${escapeHtml(m.name)}${badge}</td>
+            <td class="mono" style="color:var(--text-secondary)">${fmtRange(m)}</td>
+            <td class="mono" style="color:var(--blue-bright)">±${m.typical.toFixed(3)} mm</td>
+            <td style="color:var(--text-muted)">${escapeHtml(m.note || "—")}</td>
+            <td style="text-align:right">
+              <div class="row-actions-inline">
+                <button type="button" class="btn btn-xs" data-act="cust">Customize</button>
+                ${m.isCustomized ? `<button type="button" class="btn btn-xs btn-ghost" data-act="rst">Reset</button>` : ""}
+              </div>
+            </td>
+          `;
+          tr.querySelector('[data-act="cust"]').addEventListener("click", () => startEditMachine("builtin", m.id));
+          const rstBtn = tr.querySelector('[data-act="rst"]');
+          if (rstBtn) {
+            rstBtn.addEventListener("click", () => {
+              delete machineOverrides[m.id];
+              if (editingTarget && editingTarget.kind === "builtin" && editingTarget.id === m.id) {
+                resetMachineForm();
+              }
+              syncAllViewsAfterMachineChange();
+              showToast(`Restored factory default for ${m.name}`);
+            });
+          }
+          builtinMachinesTbody.appendChild(tr);
+        });
+      }
+
+      machCancelEditBtn.addEventListener("click", resetMachineForm);
+      mfClearBtn.addEventListener("click", resetMachineForm);
+
+      restoreAllBuiltinBtn.addEventListener("click", () => {
+        machineOverrides = {};
+        if (editingTarget && editingTarget.kind === "builtin") {
+          resetMachineForm();
+        }
+        syncAllViewsAfterMachineChange();
+        showToast("All built-in machine defaults restored");
+      });
+
+      machineForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = mfName.value.trim();
+        const category = mfCat.value || "Custom";
+        const minTol = parseFloat(mfMin.value);
+        const maxTol = parseFloat(mfMax.value);
+        const typical = parseFloat(mfTyp.value);
+        const note = mfNote.value.trim();
+
+        if (!editingTarget || editingTarget.kind === "custom") {
+          if (!name) {
+            showFormError("Please enter a machine or process name.");
+            mfName.focus();
+            return;
+          }
+        }
+        if (!Number.isFinite(minTol) || minTol < 0) {
+          showFormError("Min Floor must be a non-negative number (e.g., 0.015).");
+          mfMin.focus();
+          return;
+        }
+        if (!Number.isFinite(maxTol) || maxTol < minTol) {
+          showFormError("Max Typical must be greater than or equal to Min Floor.");
+          mfMax.focus();
+          return;
+        }
+        if (!Number.isFinite(typical) || typical < 0) {
+          showFormError("Auto Default must be a non-negative number.");
+          mfTyp.focus();
+          return;
+        }
+
+        if (editingTarget && editingTarget.kind === "builtin") {
+          machineOverrides[editingTarget.id] = { minTol, maxTol, typical, note };
+          const baseName = getMachine(editingTarget.id).name;
+          resetMachineForm();
+          syncAllViewsAfterMachineChange();
+          showToast(`Saved custom default for ${baseName}`);
+          return;
+        }
+
+        if (editingTarget && editingTarget.kind === "custom") {
+          const target = customMachines.find((c) => c.id === editingTarget.id);
+          if (target) {
+            target.name = name;
+            target.category = category;
+            target.minTol = minTol;
+            target.maxTol = maxTol;
+            target.typical = typical;
+            target.note = note;
+          }
+          resetMachineForm();
+          syncAllViewsAfterMachineChange();
+          showToast(`Updated "${name}"`);
+          return;
+        }
+
+        customMachines.push({
+          id: `custom_${Date.now().toString(36)}_${customMachSeq++}`,
+          name,
+          category,
+          minTol,
+          maxTol,
+          typical,
+          note
+        });
+        resetMachineForm();
+        syncAllViewsAfterMachineChange();
+        showToast(`Added "${name}" to My Machines`);
+      });
+
+      // ---------- Actions: Add Row, Reset Example, Export CSV ----------
+      let resetArmed = false;
+      let resetTimer = null;
+
+      function clearResetArm() {
+        resetArmed = false;
+        clearTimeout(resetTimer);
+        resetExampleBtn.textContent = "Reset Example";
+        resetExampleBtn.classList.remove("btn-danger");
+      }
+
+      addRowBtn.addEventListener("click", () => {
+        clearResetArm();
+        rows.push(sanitizeRow({
+          name: `Part ${rows.length + 1}`,
+          dir: -1,
+          nominal: 5.00,
+          machineId: "cnc_mill",
+          tolMode: "auto"
+        }));
+        saveRows();
+        renderRows();
+        recalculate();
+        const inputs = tbody.querySelectorAll("tr td:nth-child(2) input");
+        if (inputs.length) {
+          const last = inputs[inputs.length - 1];
+          last.focus();
+          last.select();
+        }
+      });
+
+      resetExampleBtn.addEventListener("click", () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetExampleBtn.textContent = "Confirm Reset?";
+          resetExampleBtn.classList.add("btn-danger");
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(clearResetArm, 2800);
+          return;
+        }
+        clearResetArm();
+        rows = DEFAULT_ROWS.map(sanitizeRow);
+        saveRows();
+        renderRows();
+        recalculate();
+        showToast("Example assembly restored");
+      });
+
+      function csvCell(val) {
+        const s = String(val ?? "");
+        if (/[",\r\n]/.test(s)) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      }
+
+      exportCsvBtn.addEventListener("click", () => {
+        const header = [
+          "Row",
+          "Part / Feature",
+          "Direction",
+          "Nominal (mm)",
+          "Category",
+          "Machine / Process",
+          "Typical Floor (± mm)",
+          "Typical Ceiling (± mm)",
+          "Tolerance Mode",
+          "Upper Allowance + (mm)",
+          "Lower Allowance - (mm)",
+          "Equivalent ± (mm)",
+          "WC % Contrib",
+          "RSS % Contrib",
+          "DFM Status",
+          "DFM Note"
+        ];
+
+        let nomTotal = 0;
+        let meanTotal = 0;
+        const evals = rows.map((row) => evaluateRow(row));
+        const totals = computeRowContributions(evals);
+
+        const dataLines = rows.map((row, i) => {
+          const ev = evals[i];
+          nomTotal += row.dir * ev.nom;
+          meanTotal += ev.midpoint;
+          const modeLbl = row.tolMode === "auto"
+            ? "Auto Process Default"
+            : row.tolMode === "iso"
+              ? `ISO 2768-${validIsoClass(row.isoClass)}`
+              : row.tolMode === "sym"
+                ? "Custom ±"
+                : "Asymmetric +/-";
+          const dfmLbl = row.tolMode === "auto"
+            ? "Auto Default"
+            : ev.isoNa
+              ? "ISO N/A"
+              : ev.isTooTight
+                ? "WARNING - Tight for Process"
+                : "OK";
+          return [
+            i + 1,
+            row.name,
+            row.dir === 1 ? "+" : "-",
+            ev.nom.toFixed(3),
+            ev.machine.category,
+            ev.machine.name,
+            ev.machine.minTol.toFixed(3),
+            ev.machine.maxTol.toFixed(3),
+            modeLbl,
+            ev.u.toFixed(3),
+            ev.l.toFixed(3),
+            ev.halfBand.toFixed(3),
+            `${ev.wcPct.toFixed(1)}%`,
+            `${ev.rssPct.toFixed(1)}%`,
+            dfmLbl,
+            ev.warningText
+          ].map(csvCell).join(",");
+        });
+
+        const wcTol = totals.wcTol;
+        const rssTol = totals.rssTol;
+        const summaryLines = [
+          "",
+          ["SUMMARY", "Value (mm)", "Min (mm)", "Max (mm)", "Status"].map(csvCell).join(","),
+          ["Nominal Gap", fmtSigned(nomTotal), "", "", ""].map(csvCell).join(","),
+          ["Mean Gap", fmtSigned(meanTotal), "", "", Math.abs(meanTotal - nomTotal) > 1e-6 ? "Asymmetric shift" : "Centered"].map(csvCell).join(","),
+          ["Worst-Case (WC)", `±${fmtNum(wcTol)}`, fmtSigned(meanTotal - wcTol), fmtSigned(meanTotal + wcTol), (meanTotal - wcTol) < -EPS ? "INTERFERENCE" : "Clearance"].map(csvCell).join(","),
+          ["RSS Statistical", `±${fmtNum(rssTol)}`, fmtSigned(meanTotal - rssTol), fmtSigned(meanTotal + rssTol), (meanTotal - rssTol) < -EPS ? "INTERFERENCE" : "Clearance"].map(csvCell).join(",")
+        ];
+
+        const csv = "\uFEFF" + [header.map(csvCell).join(","), ...dataLines, ...summaryLines].join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `shopfloor-tolerance-${dateStamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Exported stack-up CSV");
+      });
+
+      toggleRefBtn.addEventListener("click", () => {
+        const open = refPanel.classList.toggle("open");
+        toggleRefBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      // ---------- Excel / Google Sheets Copy (TSV) & Paste Importer ----------
+      const pasteRowsBtn = document.getElementById("paste-rows-btn");
+      const copySheetsBtn = document.getElementById("copy-sheets-btn");
+      const copySheetsLabel = document.getElementById("copy-sheets-label");
+      const pasteDrawer = document.getElementById("paste-drawer");
+      const pasteCloseBtn = document.getElementById("paste-close-btn");
+      const pasteTextarea = document.getElementById("paste-textarea");
+      const pastePreviewText = document.getElementById("paste-preview-text");
+      const pasteModeSelect = document.getElementById("paste-mode-select");
+      const pasteImportBtn = document.getElementById("paste-import-btn");
+
+      async function copyTextToClipboard(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {
+          // Fallback for file:// or restricted clipboard contexts
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function tsvCell(val) {
+        return String(val ?? "").replace(/[\t\r\n]+/g, " ").trim();
+      }
+
+      function buildTsvPayload() {
+        const header = [
+          "Part / Feature",
+          "Direction",
+          "Nominal (mm)",
+          "Machine / Process",
+          "Tol Mode",
+          "Tol + (mm)",
+          "Tol - (mm)",
+          "Eq ± (mm)",
+          "WC % Contrib",
+          "RSS % Contrib",
+          "DFM Status"
+        ];
+
+        let nomTotal = 0;
+        let meanTotal = 0;
+        const evals = rows.map((row) => evaluateRow(row));
+        const totals = computeRowContributions(evals);
+
+        const dataLines = rows.map((row, i) => {
+          const ev = evals[i];
+          nomTotal += row.dir * ev.nom;
+          meanTotal += ev.midpoint;
+          const modeLbl = row.tolMode === "auto"
+            ? "Auto"
+            : row.tolMode === "iso"
+              ? `ISO 2768-${validIsoClass(row.isoClass)}`
+              : row.tolMode === "sym"
+                ? "Custom ±"
+                : "Asym +/-";
+          const dfmLbl = row.tolMode === "auto"
+            ? "Auto Default"
+            : ev.isoNa
+              ? "ISO N/A"
+              : ev.isTooTight
+                ? "DFM WARNING"
+                : "Within Spec";
+          return [
+            row.name,
+            row.dir === 1 ? "+" : "-",
+            ev.nom.toFixed(3),
+            ev.machine.name,
+            modeLbl,
+            ev.u.toFixed(3),
+            ev.l.toFixed(3),
+            ev.halfBand.toFixed(3),
+            `${ev.wcPct.toFixed(1)}%`,
+            `${ev.rssPct.toFixed(1)}%`,
+            dfmLbl
+          ].map(tsvCell).join("\t");
+        });
+
+        const wcTol = totals.wcTol;
+        const rssTol = totals.rssTol;
+        const summaryLines = [
+          "",
+          ["SUMMARY", "Value (mm)", "Min (mm)", "Max (mm)", "Status"].join("\t"),
+          ["Nominal Gap", fmtSigned(nomTotal), "", "", ""].join("\t"),
+          ["Mean Gap", fmtSigned(meanTotal), "", "", Math.abs(meanTotal - nomTotal) > 1e-6 ? "Asymmetric shift" : "Centered"].join("\t"),
+          ["Worst-Case (WC)", `±${fmtNum(wcTol)}`, fmtSigned(meanTotal - wcTol), fmtSigned(meanTotal + wcTol), (meanTotal - wcTol) < -EPS ? "INTERFERENCE" : "Clearance"].join("\t"),
+          ["RSS Statistical", `±${fmtNum(rssTol)}`, fmtSigned(meanTotal - rssTol), fmtSigned(meanTotal + rssTol), (meanTotal - rssTol) < -EPS ? "INTERFERENCE" : "Clearance"].join("\t")
+        ];
+
+        return [header.join("\t"), ...dataLines, ...summaryLines].join("\n");
+      }
+
+      let copySheetsTimer = null;
+      copySheetsBtn.addEventListener("click", async () => {
+        const tsv = buildTsvPayload();
+        const ok = await copyTextToClipboard(tsv);
+        if (ok) {
+          copySheetsBtn.classList.add("btn-copied");
+          copySheetsLabel.textContent = "Copied!";
+          showToast(`Copied ${rows.length} row${rows.length === 1 ? "" : "s"} — Cmd+V into Excel or Sheets`);
+          clearTimeout(copySheetsTimer);
+          copySheetsTimer = setTimeout(() => {
+            copySheetsBtn.classList.remove("btn-copied");
+            copySheetsLabel.textContent = "Copy for Sheets";
+          }, 1700);
+        } else {
+          showToast("Clipboard blocked — use Export CSV instead");
+        }
+      });
+
+      // Parse RFC-4180 CSV line when input uses commas instead of tabs
+      function splitCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function parseCleanNumber(raw) {
+        if (raw == null) return NaN;
+        let s = String(raw).trim();
+        if (!s) return NaN;
+        s = s
+          .replace(/\u2212|\u2013|\u2014/g, "-") // unicode minus / en-dash / em-dash
+          .replace(/±|\+\/-/g, "")
+          .replace(/\bmm\b/gi, "")
+          .replace(/,/g, "")
+          .trim();
+        if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+        return parseFloat(s);
+      }
+
+      function isDirToken(raw) {
+        const s = String(raw ?? "").trim().replace(/\u2212/g, "-").toLowerCase();
+        return s === "+" || s === "-" || s === "pos" || s === "neg" || s === "add" || s === "sub" || s === "+1" || s === "-1";
+      }
+
+      function parseDirToken(raw) {
+        const s = String(raw ?? "").trim().replace(/\u2212/g, "-").toLowerCase();
+        if (s === "-" || s === "neg" || s === "sub" || s === "-1") return -1;
+        return 1;
+      }
+
+      function matchMachineId(raw) {
+        const cleaned = String(raw ?? "").replace(/\s*\*\s*$/, "").trim().toLowerCase();
+        if (!cleaned) return null;
+
+        // Exact match across custom + built-in machines
+        const exact = MACHINES.find((m) => m.name.toLowerCase() === cleaned || m.id.toLowerCase() === cleaned);
+        if (exact) return exact.id;
+
+        // Partial substring match
+        const sub = MACHINES.find((m) => m.name.toLowerCase().includes(cleaned) || cleaned.includes(m.name.toLowerCase()));
+        if (sub) return sub.id;
+
+        // Common shop-floor abbreviations
+        const aliases = [
+          [/\bedm\b/, "wire_edm"],
+          [/\bgrind/, "surface_grinder"],
+          [/\bcnc\s*lathe\b|\bturn(ing|ed)?\b/, "cnc_lathe"],
+          [/\bmanual\s*lathe\b|\blathe\b/, "manual_lathe"],
+          [/\bmanual\s*mill\b|\bbridgeport\b/, "manual_mill"],
+          [/\bcnc\b|\bmill/, "cnc_mill"],
+          [/\bdrill/, "drill_press"],
+          [/\blaser/, "laser_cutter"],
+          [/\bwater\s*jet\b|\bwj\b/, "waterjet"],
+          [/\bplasma/, "plasma"],
+          [/\bsaw\b/, "band_saw"],
+          [/\bbrake\b|\bbend/, "press_brake"],
+          [/\bshear/, "shear"],
+          [/\bsla\b|\bresin/, "sla_printer"],
+          [/\bfdm\b|\bfff\b|\b3d\s*print/, "fdm_printer"],
+          [/\binject|\bmold/, "injection_mold"],
+          [/\bcast/, "sand_casting"],
+          [/\bweld|\bmig\b|\btig\b/, "mig_tig_weld"]
+        ];
+        for (const [re, id] of aliases) {
+          if (re.test(cleaned)) return id;
+        }
+        return null;
+      }
+
+      function parseAsymToken(raw) {
+        const s = String(raw ?? "").trim().replace(/\u2212/g, "-");
+        const m = s.match(/^\+\s*(\d*\.?\d+)\s*\/\s*-?\s*(\d*\.?\d+)$/);
+        if (m) return { tolPlus: parseFloat(m[1]), tolMinus: parseFloat(m[2]) };
+        return null;
+      }
+
+      function isHeaderRow(cells) {
+        const joined = cells.join(" ").toLowerCase();
+        const headerHints = ["part", "feature", "direction", "nominal", "machine", "process", "tol mode", "dfm", "category", "upper allowance"];
+        let hits = 0;
+        for (const h of headerHints) {
+          if (joined.includes(h)) hits++;
+        }
+        return hits >= 2;
+      }
+
+      function parseSpreadsheetRows(text) {
+        if (!text || !text.trim()) return [];
+        const rawLines = text.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
+        const hasTabs = rawLines.some((l) => l.includes("\t"));
+
+        const grid = rawLines
+          .map((l) => (hasTabs ? l.split("\t").map((c) => c.trim()) : splitCsvLine(l)))
+          .filter((cells) => cells.some((c) => c !== ""));
+
+        if (grid.length === 0) return [];
+
+        const parsed = [];
+        let startIdx = 0;
+        let isCsvExportLayout = false;
+
+        if (isHeaderRow(grid[0])) {
+          const h0 = grid[0].map((c) => c.toLowerCase());
+          isCsvExportLayout = h0[0] === "row" && h0.some((c) => c.includes("category")) && h0.some((c) => c.includes("upper allowance"));
+          startIdx = 1;
+        }
+
+        for (let i = startIdx; i < grid.length; i++) {
+          let cells = grid[i];
+          if (!cells.length) continue;
+
+          // Stop at SUMMARY section if re-pasting our own Copy for Sheets / Export CSV output
+          const firstLower = (cells[0] || "").toLowerCase();
+          if (firstLower === "summary" || firstLower === "nominal gap" || firstLower === "mean gap") {
+            break;
+          }
+
+          // Handle our own Export CSV layout:
+          // Row | Part | Dir | Nominal | Category | Machine | Floor | Ceil | TolMode | Tol+ | Tol- | Eq | DFM | Note
+          if (isCsvExportLayout && cells.length >= 11) {
+            const name = cells[1] || `Part ${parsed.length + 1}`;
+            const dir = parseDirToken(cells[2]);
+            const nom = parseCleanNumber(cells[3]);
+            if (!Number.isFinite(nom)) continue;
+            const machineId = matchMachineId(cells[5]) || "cnc_mill";
+            const modeStr = (cells[8] || "").toLowerCase();
+            const tolPlus = Math.abs(parseCleanNumber(cells[9]));
+            const tolMinus = Math.abs(parseCleanNumber(cells[10]));
+            let tolMode = "auto";
+            let isoClass = "m";
+            const isoMatch = modeStr.match(/iso\s*2768\s*[- ]\s*([fmcv])/i);
+            if (isoMatch) {
+              tolMode = "iso";
+              isoClass = isoMatch[1].toLowerCase();
+            } else if (modeStr.includes("asym")) {
+              tolMode = "asym";
+            } else if (modeStr.includes("custom") || modeStr.includes("sym") || modeStr.includes("±")) {
+              tolMode = "sym";
+            }
+            const m = getMachine(machineId);
+            const u = Number.isFinite(tolPlus) ? tolPlus : m.typical;
+            const l = Number.isFinite(tolMinus) ? tolMinus : u;
+            parsed.push({
+              name,
+              dir,
+              nominal: Math.abs(nom),
+              machineId,
+              tolMode,
+              isoClass,
+              tolSym: (u + l) / 2,
+              tolPlus: u,
+              tolMinus: l
+            });
+            continue;
+          }
+
+          // Strip optional leading numeric row index (#) if col 0 is an integer and col 2 is a direction token
+          if (cells.length >= 4 && /^\d+$/.test(cells[0]) && isDirToken(cells[2]) && cells[1] !== "") {
+            cells = cells.slice(1);
+          }
+
+          // Detect our standard Copy for Sheets / full layout:
+          // Name | Dir | Nominal | Machine | [Tol Mode] | [Tol+] | [Tol-]
+          if (cells.length >= 2 && isDirToken(cells[1])) {
+            const name = cells[0] || `Part ${parsed.length + 1}`;
+            const dir = parseDirToken(cells[1]);
+            const nom = parseCleanNumber(cells[2]);
+            if (!Number.isFinite(nom)) continue;
+
+            let machineId = "cnc_mill";
+            let tolMode = "auto";
+            let isoClass = "m";
+            let tolSym = getMachine(machineId).typical;
+            let tolPlus = tolSym;
+            let tolMinus = tolSym;
+
+            if (cells.length === 4) {
+              // Name | Dir | Nominal | (±Tol or Machine)
+              const maybeTol = parseCleanNumber(cells[3]);
+              const asym = parseAsymToken(cells[3]);
+              if (asym) {
+                tolMode = "asym";
+                tolPlus = asym.tolPlus;
+                tolMinus = asym.tolMinus;
+                tolSym = (tolPlus + tolMinus) / 2;
+              } else if (Number.isFinite(maybeTol)) {
+                tolMode = "sym";
+                tolSym = Math.abs(maybeTol);
+                tolPlus = tolSym;
+                tolMinus = tolSym;
+              } else {
+                machineId = matchMachineId(cells[3]) || "cnc_mill";
+                tolSym = tolPlus = tolMinus = getMachine(machineId).typical;
+              }
+            } else if (cells.length >= 5) {
+              const matched = matchMachineId(cells[3]);
+              if (matched) machineId = matched;
+              const m = getMachine(machineId);
+              tolSym = tolPlus = tolMinus = m.typical;
+
+              const c4 = (cells[4] || "").toLowerCase();
+              const asym4 = parseAsymToken(cells[4]);
+              const num4 = parseCleanNumber(cells[4]);
+              const num5 = cells.length >= 6 ? parseCleanNumber(cells[5]) : NaN;
+              const num6 = cells.length >= 7 ? parseCleanNumber(cells[6]) : NaN;
+
+              const isoMatch4 = c4.match(/iso\s*2768\s*[- ]\s*([fmcv])/i);
+              if (isoMatch4) {
+                tolMode = "iso";
+                isoClass = isoMatch4[1].toLowerCase();
+              } else if (c4.includes("auto")) {
+                tolMode = "auto";
+              } else if (c4.includes("asym") && Number.isFinite(num5)) {
+                tolMode = "asym";
+                tolPlus = Math.abs(num5);
+                tolMinus = Number.isFinite(num6) ? Math.abs(num6) : tolPlus;
+                tolSym = (tolPlus + tolMinus) / 2;
+              } else if ((c4.includes("custom") || c4.includes("sym") || c4.includes("±")) && Number.isFinite(num5)) {
+                tolMode = "sym";
+                tolSym = Math.abs(num5);
+                tolPlus = tolSym;
+                tolMinus = tolSym;
+              } else if (asym4) {
+                tolMode = "asym";
+                tolPlus = asym4.tolPlus;
+                tolMinus = asym4.tolMinus;
+                tolSym = (tolPlus + tolMinus) / 2;
+              } else if (Number.isFinite(num4)) {
+                if (Number.isFinite(num5) && Math.abs(num4 - num5) > EPS) {
+                  tolMode = "asym";
+                  tolPlus = Math.abs(num4);
+                  tolMinus = Math.abs(num5);
+                  tolSym = (tolPlus + tolMinus) / 2;
+                } else {
+                  tolMode = "sym";
+                  tolSym = Math.abs(num4);
+                  tolPlus = tolSym;
+                  tolMinus = tolSym;
+                }
+              }
+            }
+
+            parsed.push({ name, dir, nominal: Math.abs(nom), machineId, tolMode, isoClass, tolSym, tolPlus, tolMinus });
+            continue;
+          }
+
+          // Compact layouts without explicit direction column:
+          // Name | Nominal | [Machine or Tol] | [Tol]
+          const nomRaw = parseCleanNumber(cells[1]);
+          if (Number.isFinite(nomRaw)) {
+            const name = cells[0] || `Part ${parsed.length + 1}`;
+            const dir = nomRaw < 0 ? -1 : 1;
+            const nominal = Math.abs(nomRaw);
+            let machineId = "cnc_mill";
+            let tolMode = "auto";
+            let isoClass = "m";
+            let tolSym = getMachine(machineId).typical;
+            let tolPlus = tolSym;
+            let tolMinus = tolSym;
+
+            if (cells.length >= 3) {
+              const asym2 = parseAsymToken(cells[2]);
+              const num2 = parseCleanNumber(cells[2]);
+              if (asym2) {
+                tolMode = "asym";
+                tolPlus = asym2.tolPlus;
+                tolMinus = asym2.tolMinus;
+                tolSym = (tolPlus + tolMinus) / 2;
+              } else if (Number.isFinite(num2)) {
+                tolMode = "sym";
+                tolSym = Math.abs(num2);
+                tolPlus = tolSym;
+                tolMinus = tolSym;
+              } else {
+                machineId = matchMachineId(cells[2]) || "cnc_mill";
+                tolSym = tolPlus = tolMinus = getMachine(machineId).typical;
+                if (cells.length >= 4) {
+                  const asym3 = parseAsymToken(cells[3]);
+                  const num3 = parseCleanNumber(cells[3]);
+                  if (asym3) {
+                    tolMode = "asym";
+                    tolPlus = asym3.tolPlus;
+                    tolMinus = asym3.tolMinus;
+                    tolSym = (tolPlus + tolMinus) / 2;
+                  } else if (Number.isFinite(num3)) {
+                    tolMode = "sym";
+                    tolSym = Math.abs(num3);
+                    tolPlus = tolSym;
+                    tolMinus = tolSym;
+                  }
+                }
+              }
+            }
+            parsed.push({ name, dir, nominal, machineId, tolMode, tolSym, tolPlus, tolMinus });
+          }
+        }
+        return parsed;
+      }
+
+      function applyImportedRows(newRows, mode) {
+        if (!newRows.length) {
+          showToast("No valid dimension rows found");
+          return 0;
+        }
+        clearResetArm();
+        const sanitized = newRows.map(sanitizeRow);
+        if (mode === "replace") {
+          rows = sanitized;
+        } else {
+          rows = [...rows, ...sanitized];
+        }
+        saveRows();
+        renderRows();
+        recalculate();
+        showToast(`${mode === "replace" ? "Replaced with" : "Added"} ${sanitized.length} row${sanitized.length === 1 ? "" : "s"} from clipboard`);
+        return sanitized.length;
+      }
+
+      function updatePastePreview() {
+        const raw = pasteTextarea.value;
+        if (!raw.trim()) {
+          pastePreviewText.className = "paste-preview-text";
+          pastePreviewText.textContent = "Waiting for pasted data...";
+          pasteImportBtn.disabled = true;
+          return;
+        }
+        const detected = parseSpreadsheetRows(raw);
+        if (detected.length > 0) {
+          pastePreviewText.className = "paste-preview-text ok";
+          pastePreviewText.textContent = `Ready to import ${detected.length} row${detected.length === 1 ? "" : "s"}`;
+          pasteImportBtn.disabled = false;
+        } else {
+          pastePreviewText.className = "paste-preview-text warn";
+          pastePreviewText.textContent = "No valid rows detected (expected Part Name + Nominal number)";
+          pasteImportBtn.disabled = true;
+        }
+      }
+
+      pasteRowsBtn.addEventListener("click", () => {
+        const isOpen = pasteDrawer.classList.toggle("open");
+        if (isOpen) {
+          setTimeout(() => pasteTextarea.focus(), 30);
+          updatePastePreview();
+        }
+      });
+
+      pasteCloseBtn.addEventListener("click", () => {
+        pasteDrawer.classList.remove("open");
+      });
+
+      pasteTextarea.addEventListener("input", updatePastePreview);
+
+      pasteImportBtn.addEventListener("click", () => {
+        const detected = parseSpreadsheetRows(pasteTextarea.value);
+        if (detected.length > 0) {
+          applyImportedRows(detected, pasteModeSelect.value);
+          pasteTextarea.value = "";
+          updatePastePreview();
+          pasteDrawer.classList.remove("open");
+        }
+      });
+
+      // Global Cmd+V / Ctrl+V handler on the Stack-Up view
+      document.addEventListener("paste", (e) => {
+        if (!viewStack.classList.contains("active")) return;
+        const target = e.target;
+        // Let the dedicated paste textarea behave normally (and update preview)
+        if (target === pasteTextarea) return;
+
+        const text = (e.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+        if (!text) return;
+
+        const inEditable = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+        const looksLikeSpreadsheet = text.includes("\t") || /\r?\n/.test(text.trim());
+
+        // If user is typing inside an input and pasting a single value, let normal paste run
+        if (inEditable && !looksLikeSpreadsheet) return;
+        if (!looksLikeSpreadsheet) return;
+
+        const detected = parseSpreadsheetRows(text);
+        if (detected.length > 0) {
+          e.preventDefault();
+          applyImportedRows(detected, "append");
+        }
+      });
+
+      // ---------- Initialize ----------
+      loadMachines();
+      loadRows();
+      updateMachinesBadge();
+      renderReferenceTable();
+      renderIsoReferenceTable();
+      renderRows();
+      recalculate();
+      renderMachineManager();
+    })();
+  </script>
+</body>
+</html>
