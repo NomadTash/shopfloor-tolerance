@@ -2,7 +2,7 @@
 
 An offline-ready, single-file web application for **1D tolerance stack-up analysis**, **ISO 2768-1** general tolerance lookups, **Design for Manufacturing (DFM)** checks, and **Pareto sensitivity analysis**.
 
-**[Live Demo](https://<NomadTash>.github.io/shopfloor-tolerance/)**
+**[Live Demo](https://NomadTash.github.io/shopfloor-tolerance/)**
 
 ## Key Features
 * **1D Stack-Up Analysis:** Calculates Nominal Gap, Mean Shift (for asymmetric `+/−` tolerances), **Worst-Case (WC)**, and **RSS Statistical** limits with a live SVG clearance/interference envelope chart.
@@ -20,4 +20,4 @@ For each component with nominal $n_i$, direction $d_i \in \{+1, -1\}$, upper all
 * **Variance Contribution:** $\text{WC \%} = \frac{t_i}{T_{WC}} \times 100$ · $\text{RSS \%} = \frac{t_i^2}{T_{RSS}^2} \times 100$
 
 ## Usage
-Open the [Live Demo](https://<NomadTash>.github.io/shopfloor-tolerance/) in any browser, or download `index.html` and open it locally—no installation or internet connection required.
+Open the [Live Demo](https://NomadTash.github.io/shopfloor-tolerance/) in any browser, or download `index.html` and open it locally—no installation or internet connection required.
